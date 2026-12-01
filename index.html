@@ -1,0 +1,3102 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0B0F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KOMA" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>KOMA — Anime Scrapbook & Live Tracker</title>
+
+  <!-- Google Fonts: Space Grotesk (Display) + Plus Jakarta Sans (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0B0B0F',
+            surface: '#13131A',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Editorial Dark Mode Styling */
+    body {
+      background-color: #0B0B0F;
+      color: #F4F4F6;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+    }
+
+    /* Mobile Safe-Area Positioning */
+    .safe-bottom-dock {
+      bottom: calc(1.15rem + env(safe-area-inset-bottom));
+    }
+    .safe-bottom-toast {
+      bottom: calc(5.75rem + env(safe-area-inset-bottom));
+    }
+
+    /* Subtle Ambient Background Glow */
+    .bg-ambient {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(139, 92, 246, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(16, 185, 129, 0.09) 0%, transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(244, 63, 94, 0.07) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+
+    /* Ultra-Subtle Editorial Film Grain Overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Frosted Glass Surface with Crisp Specular Top Edge */
+    .glass {
+      background: linear-gradient(180deg, rgba(26, 26, 36, 0.72) 0%, rgba(16, 16, 24, 0.68) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+    }
+
+    .glass-strong {
+      background: linear-gradient(180deg, rgba(22, 22, 32, 0.9) 0%, rgba(12, 12, 18, 0.92) 100%);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 60px -12px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Hide Scrollbar Utility */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom Subtle Scrollbar for Modals */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Masonry Card Hover Glow */
+    .masonry-card {
+      break-inside: avoid;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease, border-color 0.35s ease;
+      box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.75);
+    }
+    .masonry-card:hover {
+      transform: translateY(-6px) scale(1.008);
+      box-shadow: 0 24px 48px -14px var(--card-glow, rgba(255, 255, 255, 0.18));
+      border-color: var(--card-border, rgba(255, 255, 255, 0.28));
+    }
+
+    /* Pulsing Live Dot */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .live-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: inherit;
+      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Modal Entrance Animation */
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Toast Animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .animate-toast {
+      animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.12);
+      height: 6px;
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent, #8B5CF6);
+      border: 2px solid #fff;
+      cursor: pointer;
+      box-shadow: 0 0 12px var(--accent, #8B5CF6);
+    }
+
+    /* ==================== 3D CHARACTER COLLECTIBLE CARDS ==================== */
+    .perspective-stage {
+      perspective: 1200px;
+    }
+
+    .card-3d-wrap {
+      perspective: 1100px;
+      transform-style: preserve-3d;
+    }
+
+    .card-3d {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      will-change: transform;
+    }
+
+    .card-3d.is-resetting {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    /* Simulated 3D Slab Thickness */
+    .card-3d::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.03));
+      transform: translateZ(-8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+
+    /* Dynamic Holographic Prism Glare */
+    .holo-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      mix-blend-mode: color-dodge;
+      background:
+        radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 28%, transparent 62%),
+        linear-gradient(115deg, transparent 20%, rgba(56, 189, 248, 0.28) 38%, rgba(244, 114, 182, 0.28) 52%, rgba(250, 204, 21, 0.28) 66%, transparent 82%);
+      z-index: 20;
+    }
+
+    .card-3d:hover .holo-glare,
+    .card-3d.active-holo .holo-glare,
+    .card-3d.is-touching .holo-glare {
+      opacity: 0.9;
+    }
+
+    /* Multi-Layer Parallax Depth */
+    .layer-z-1 { transform: translateZ(22px); }
+    .layer-z-2 { transform: translateZ(38px); }
+    .layer-z-3 { transform: translateZ(52px); }
+
+    /* Glowing 3D Obsidian Pedestals */
+    .pedestal-3d {
+      position: relative;
+      background: linear-gradient(180deg, rgba(28, 28, 38, 0.95) 0%, rgba(11, 11, 15, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 20px 45px -10px var(--pedestal-glow, rgba(250, 204, 21, 0.35));
+    }
+
+    .pedestal-reflection {
+      height: 16px;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, var(--pedestal-glow, rgba(250, 204, 21, 0.45)) 0%, transparent 72%);
+      filter: blur(8px);
+      margin-top: -6px;
+    }
+
+    /* 3D Orbit Stage */
+    .orbit-scene {
+      perspective: 1400px;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .orbit-ring {
+      position: relative;
+      width: 220px;
+      height: 330px;
+      margin: 0 auto;
+      transform-style: preserve-3d;
+      transition: transform 0.08s linear;
+    }
+
+    .orbit-item {
+      position: absolute;
+      inset: 0;
+      backface-visibility: visible;
+      transform-style: preserve-3d;
+    }
+
+    /* 3D Card Flip Inspector */
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.5rem;
+      overflow: hidden;
+    }
+
+    .flip-face-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Drag-and-drop highlight */
+    .drag-over-card {
+      outline: 2px dashed rgba(255, 255, 255, 0.55);
+      outline-offset: 6px;
+    }
+
+    /* Touch-device polish: keep action shortcuts visible without hover */
+    @media (hover: none), (pointer: coarse) {
+      .touch-reveal {
+        opacity: 1 !important;
+      }
+      .masonry-card:hover {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-obsidian bg-ambient min-h-screen pb-32 selection:bg-white/20 selection:text-white">
+
+  <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+  <header class="sticky top-0 z-30 glass border-b border-white/[0.06]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer group" onclick="switchView('feed')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-white via-zinc-200 to-zinc-500 flex items-center justify-center text-obsidian font-display font-extrabold text-base tracking-tighter shadow-lg shadow-white/15 group-hover:scale-105 transition">
+          K
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-lg tracking-tight leading-none text-white">KOMA</h1>
+            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-widest bg-white/[0.08] text-zinc-300 border border-white/10">Studio</span>
+          </div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-400 font-medium mt-0.5">Anime Scrapbook</p>
+        </div>
+      </div>
+
+      <!-- Center Quick Stats Pill (Desktop) -->
+      <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.07] text-[11px] text-zinc-400">
+        <button onclick="switchView('feed')" class="px-2 py-0.5 rounded-full hover:bg-white/[0.07] hover:text-white transition">
+          <strong id="header-anime-count" class="text-white font-semibold">0</strong> Shows
+        </button>
+        <span class="text-white/15">•</span>
+        <button onclick="switchView('characters3d')" class="px-2 py-0.5 rounded-full hover:bg-white/[0.07] hover:text-amber-300 transition">
+          <strong id="header-char-count" class="text-amber-300 font-semibold">0</strong> Fav Characters
+        </button>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2.5">
+        <!-- Cloud Sync Status Pill -->
+        <button onclick="openTasteModal()" id="cloud-status-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-xs text-zinc-300 transition" title="Real-time Cloud Sync Status">
+          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="cloud-status-text" class="hidden xs:inline sm:inline">Connecting...</span>
+        </button>
+        <div id="api-status-pill" class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.07] text-xs text-zinc-400">
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="api-status-text">AniList Live</span>
+        </div>
+        <button onclick="openSearchModal(currentView === 'characters3d' ? 'character' : 'anime')" class="flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-medium text-zinc-200 transition shadow-inner">
+          <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+          <span class="hidden sm:inline">Search AniList</span>
+          <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-zinc-400 bg-black/40 border border-white/10 rounded-md">⌘K</kbd>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+
+    <!-- 1. TOP STRIP: "ON AIR" LIVE AIRING RADAR -->
+    <section id="radar-section" class="space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="live-dot absolute inline-flex h-full w-full rounded-full bg-emerald-400"></span>
+          </span>
+          <h2 class="font-display font-bold text-sm uppercase tracking-[0.16em] text-zinc-200">On Air Radar</h2>
+          <span class="text-xs text-zinc-500 hidden sm:inline">Live countdowns from AniList</span>
+        </div>
+        <span class="text-[11px] text-zinc-500 font-medium">Scroll &rarr;</span>
+      </div>
+
+      <!-- Horizontal Scrollable Radar Strip -->
+      <div id="radar-container" class="flex gap-4 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- 2. FEED VIEW: FILTER BAR + PINTEREST MASONRY GRID -->
+    <section id="feed-view" class="space-y-6">
+      <!-- Filter & Vibe Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div id="filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="feed-sort" onchange="renderMasonry()" class="bg-white/[0.05] border border-white/10 rounded-full px-3.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-white/30">
+            <option value="score" class="bg-obsidian">Sort: Highest Rated</option>
+            <option value="progress" class="bg-obsidian">Sort: Most Episodes</option>
+            <option value="title" class="bg-obsidian">Sort: Title A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pinterest-Style Masonry Grid -->
+      <div id="masonry-grid" class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- 3. VIBE MOODBOARDS VIEW -->
+    <section id="moodboards-view" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] bg-violet-400/15 text-violet-300 border border-violet-400/30">Curated Aesthetics</span>
+          <h2 class="font-display font-bold text-3xl text-white mt-1.5 tracking-tight">Vibe Moodboards</h2>
+          <p class="text-xs text-zinc-400 mt-1">Organize your anime by feeling, visuals, or midnight mood.</p>
+        </div>
+      </div>
+
+      <div id="moodboards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- 4. MY FAV CHARACTERS TAB (Interactive 3D) -->
+    <section id="characters3d-view" class="hidden space-y-8">
+      <!-- Top Header & Controls -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] bg-amber-400/15 text-amber-300 border border-amber-400/30">Interactive 3D Collection</span>
+            <span id="total-chars-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/[0.06] text-zinc-300 border border-white/10">0 Characters</span>
+            <span class="text-xs text-zinc-500 hidden sm:inline">Hover to tilt • Drag to reorder • Click to flip</span>
+          </div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-1.5 tracking-tight">My Fav Characters</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Mode Pill Toggle: 3D Podium & Deck vs 3D Orbit Stage -->
+          <div class="glass rounded-full p-1 flex items-center gap-1">
+            <button id="mode-podium-btn" onclick="setChar3DMode('podium')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white text-obsidian">
+              Podium & Deck
+            </button>
+            <button id="mode-orbit-btn" onclick="setChar3DMode('orbit')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition text-zinc-300 hover:text-white">
+              3D Orbit Stage
+            </button>
+          </div>
+
+          <!-- + Add Characters Button -->
+          <button onclick="openSearchModal('character')" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-obsidian hover:brightness-110 transition shadow-lg shadow-amber-500/25">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            <span>Add Characters</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MODE A: 3D PODIUM & DECK -->
+      <div id="char3d-podium-container" class="space-y-10">
+        <!-- Top 3 Glowing Obsidian 3D Podium -->
+        <div class="relative rounded-3xl glass p-6 sm:p-10 overflow-hidden">
+          <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(250,204,21,0.14),transparent_65%)]"></div>
+          <div class="relative z-10 flex items-center justify-between mb-4">
+            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300/90">✦ Top 3 Hall of Fame</span>
+            <span class="text-[11px] text-zinc-500">Crown anyone to take #1</span>
+          </div>
+          <div id="char3d-podium-stage" class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6 items-end pt-4 pb-2 max-w-4xl mx-auto">
+            <!-- Top 3 rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Ranks #4+ Unlimited Collectible 3D Deck -->
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-lg text-white">All Ranked Contenders <span id="deck-count" class="text-xs font-sans font-normal text-zinc-400 ml-1.5"></span></h3>
+              <p class="text-xs text-zinc-500">Add as many characters as you want • Drag cards to swap ranks</p>
+            </div>
+
+            <!-- Deck Filter & Quick Search (for large collections) -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <input
+                  id="char-deck-search"
+                  type="text"
+                  oninput="setCharDeckSearch(this.value)"
+                  placeholder="Filter characters..."
+                  class="w-44 sm:w-52 bg-white/[0.05] border border-white/10 rounded-full pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+                />
+                <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+              </div>
+              <div id="char-badge-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <div id="char3d-deck-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
+            <!-- Ranks #4+ rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE B: 3D ORBIT STAGE -->
+      <div id="char3d-orbit-container" class="hidden space-y-6">
+        <div class="relative glass rounded-3xl py-10 sm:py-14 px-4 overflow-hidden select-none">
+          <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(139,92,246,0.18),transparent_65%)]"></div>
+
+          <!-- Orbit Slice Indicator (when > 12 characters exist) -->
+          <div id="orbit-slice-bar" class="relative z-20 flex items-center justify-center gap-2 mb-2"></div>
+
+          <!-- Interactive Draggable 3D Carousel -->
+          <div id="orbit-scene" class="orbit-scene relative h-[390px] sm:h-[430px] flex items-center justify-center cursor-grab active:cursor-grabbing">
+            <div id="orbit-ring" class="orbit-ring">
+              <!-- Orbit items rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Orbit Controls Bar -->
+          <div class="relative z-20 mt-4 flex flex-wrap items-center justify-center gap-3">
+            <button onclick="stepOrbit(-1)" class="w-10 h-10 rounded-full glass hover:bg-white/15 flex items-center justify-center text-white transition" title="Rotate Left">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+            </button>
+            <button id="auto-orbit-btn" onclick="toggleAutoOrbit()" class="px-4 py-2 rounded-full text-xs font-semibold glass hover:bg-white/15 text-zinc-200 transition flex items-center gap-2">
+              <span id="auto-orbit-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="auto-orbit-label">Auto-Orbit: ON</span>
+            </button>
+            <button onclick="stepOrbit(1)" class="w-10 h-10 rounded-full glass hover:bg-white/15 flex items-center justify-center text-white transition" title="Rotate Right">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+            </button>
+          </div>
+          <p class="text-center text-[11px] text-zinc-500 mt-3">Drag horizontally to spin 360° • Click any card to inspect & flip in 3D</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FLOATING GLASS BOTTOM DOCK ==================== -->
+  <nav class="fixed safe-bottom-dock left-1/2 -translate-x-1/2 z-40 max-w-[95vw]">
+    <div class="glass-strong rounded-full px-2 sm:px-2.5 py-2 flex items-center gap-1 sm:gap-1.5">
+      <button onclick="switchView('feed')" id="dock-feed" class="dock-btn flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full text-xs font-semibold transition bg-white text-obsidian">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        <span class="hidden sm:inline">Feed</span>
+      </button>
+
+      <button onclick="switchView('characters3d')" id="dock-characters3d" class="dock-btn relative flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full text-xs font-semibold text-amber-300 hover:text-white hover:bg-white/[0.08] transition whitespace-nowrap">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>
+        <span>Fav Characters</span>
+      </button>
+
+      <button onclick="switchView('moodboards')" id="dock-moodboards" class="dock-btn flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.08] transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span class="hidden sm:inline">Moodboards</span>
+      </button>
+
+      <button onclick="openSearchModal(currentView === 'characters3d' ? 'character' : 'anime')" class="flex items-center justify-center w-10 h-10 rounded-full bg-white/[0.14] hover:bg-white text-white hover:text-obsidian transition mx-0.5 shrink-0" title="Search & Add Anime or Fav Character">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+      </button>
+
+      <button onclick="openTasteModal()" id="dock-taste" class="dock-btn flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.08] transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+        <span class="hidden sm:inline">Taste Card</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== DYNAMIC COLOR-SHIFTING SHOW DETAIL MODAL ==================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-0 sm:p-6 bg-black/80 backdrop-blur-md">
+    <div id="detail-modal-card" class="relative w-full max-w-4xl h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto rounded-none sm:rounded-3xl bg-obsidian border border-white/10 shadow-2xl animate-modal">
+      <!-- Close Button -->
+      <button onclick="closeDetailModal()" class="fixed sm:absolute top-4 right-4 z-30 w-10 h-10 rounded-full glass-strong flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/20 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <!-- Dynamic Ambient Radial Glow -->
+      <div id="detail-ambient-glow" class="pointer-events-none absolute inset-x-0 top-0 h-96 opacity-40 transition-all duration-500"></div>
+
+      <!-- Modal Content Injected Here -->
+      <div id="detail-modal-content" class="relative z-10"></div>
+    </div>
+  </div>
+
+  <!-- ==================== LIVE ANILIST SEARCH & ADD MODAL ==================== -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-8 sm:pt-14 px-4 bg-black/80 backdrop-blur-md">
+    <div class="w-full max-w-2xl rounded-3xl glass-strong border border-white/10 shadow-2xl overflow-hidden animate-modal">
+      <!-- Mode Toggle: Anime vs Fav Characters vs Custom Character -->
+      <div class="px-4 sm:px-5 pt-4 flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1 bg-white/[0.05] p-1 rounded-full border border-white/[0.08]">
+          <button id="search-tab-anime" onclick="setSearchMode('anime')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white text-obsidian">
+            Anime
+          </button>
+          <button id="search-tab-character" onclick="setSearchMode('character')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition text-zinc-400 hover:text-white">
+            Fav Characters
+          </button>
+          <button id="search-tab-custom" onclick="setSearchMode('custom')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition text-zinc-400 hover:text-white">
+            + Custom Card
+          </button>
+        </div>
+        <button onclick="closeSearchModal()" class="text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-white/[0.06]">ESC</button>
+      </div>
+
+      <!-- Search Input Bar (Hidden in Custom Card mode) -->
+      <div id="search-input-bar" class="p-4 sm:p-5 border-b border-white/[0.08] flex items-center gap-3">
+        <svg class="w-5 h-5 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+        <input id="anilist-search-input" type="text" placeholder="Search any anime on AniList..." class="w-full bg-transparent text-white placeholder-zinc-500 text-sm sm:text-base focus:outline-none" />
+      </div>
+
+      <!-- AniList Results List -->
+      <div id="search-results" class="max-h-[56vh] overflow-y-auto p-4 space-y-2.5">
+        <p class="text-center text-xs text-zinc-500 py-8">Type to search live from AniList GraphQL API...</p>
+      </div>
+
+      <!-- Custom Character Creator Form (Add literally anyone!) -->
+      <form id="custom-char-form" onsubmit="addCustomCharacter(event)" class="hidden p-5 sm:p-6 space-y-4">
+        <div>
+          <h3 class="font-display font-bold text-lg text-white">Create Custom 3D Character Card</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Add any character—even manga-only, game characters, or custom art.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input name="name" type="text" required placeholder="Character Name (e.g. Guts)" class="bg-white/[0.05] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30" />
+          <input name="anime" type="text" required placeholder="Series / Anime (e.g. Berserk)" class="bg-white/[0.05] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <input name="image" type="url" placeholder="Portrait Image URL (optional)" class="sm:col-span-8 bg-white/[0.05] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30" />
+          <div class="sm:col-span-4 flex items-center gap-2 bg-white/[0.05] border border-white/10 rounded-xl px-3 py-1.5">
+            <label class="text-[11px] text-zinc-400 shrink-0">Aura</label>
+            <input name="accentColor" type="color" value="#F43F5E" class="w-full h-6 bg-transparent cursor-pointer rounded" />
+          </div>
+        </div>
+        <input name="note" type="text" placeholder="Short quote or why they're your fav..." class="w-full bg-white/[0.05] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30" />
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="submit" class="px-5 py-2.5 rounded-full text-xs font-bold bg-gradient-to-r from-amber-300 to-yellow-500 text-obsidian hover:brightness-110 transition shadow-lg shadow-amber-500/20">
+            + Add to My Fav Characters
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 3D CHARACTER INSPECTOR & FLIP MODAL ==================== -->
+  <div id="char-inspector-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div id="char-inspector-shell" class="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#0D0D14] border border-white/10 p-6 sm:p-8 shadow-2xl animate-modal">
+      <button onclick="closeCharInspector()" class="absolute top-5 right-5 z-30 w-9 h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.16] flex items-center justify-center text-zinc-300 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div id="char-inspector-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== BENTO TASTE CARD MODAL ==================== -->
+  <div id="taste-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0E0E14] border border-white/10 p-6 sm:p-8 shadow-2xl animate-modal">
+      <button onclick="closeTasteModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.14] flex items-center justify-center text-zinc-300 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div id="taste-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed safe-bottom-toast left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- ==================== CLOUD SYNC MODULE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // STANDALONE HOSTING CONFIG (Netlify / Vercel / GitHub Pages)
+    // Replace the placeholder values below with your own free web app keys
+    // so cloud saving works on your custom live URL.
+    // =========================================================================
+    const STANDALONE_CLOUD_CONFIG = {
+      apiKey: "PASTE_YOUR_API_KEY",
+      authDomain: "PASTE_YOUR_AUTH_DOMAIN",
+      projectId: "PASTE_YOUR_PROJECT_ID",
+      storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
+      messagingSenderId: "PASTE_YOUR_SENDER_ID",
+      appId: "PASTE_YOUR_APP_ID"
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'koma-standalone';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubLibrary = null;
+    let unsubChars = null;
+    let statusCallback = null;
+
+    function notifyStatus(state, detail = '') {
+      if (typeof statusCallback === 'function') {
+        statusCallback(state, detail);
+      }
+    }
+
+    async function initCloud({ getDefaultLibrary, getDefaultCharacters, onLibraryUpdate, onCharactersUpdate, onStatusChange, onReady }) {
+      statusCallback = onStatusChange;
+      notifyStatus('connecting');
+
+      try {
+        let firebaseConfig = null;
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          firebaseConfig = typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+        } else if (
+          STANDALONE_CLOUD_CONFIG.apiKey &&
+          !STANDALONE_CLOUD_CONFIG.apiKey.startsWith('PASTE_')
+        ) {
+          firebaseConfig = STANDALONE_CLOUD_CONFIG;
+        }
+
+        if (!firebaseConfig) {
+          notifyStatus('offline', 'Saved on Device');
+          if (typeof onReady === 'function') onReady(null);
+          return;
+        }
+
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Authenticate FIRST before any database operations
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          notifyStatus('offline', 'Auth Required');
+          if (typeof onReady === 'function') onReady(null);
+          return;
+        }
+
+        const userId = currentUser.uid;
+        let libLoaded = false;
+        let charsLoaded = false;
+        let readyFired = false;
+
+        const checkReady = () => {
+          if (libLoaded && charsLoaded && !readyFired) {
+            readyFired = true;
+            notifyStatus('synced', userId);
+            if (typeof onReady === 'function') onReady(userId);
+          }
+        };
+
+        // Real-time listener for user's Anime Library
+        const libRef = doc(db, 'artifacts', appId, 'users', userId, 'koma_data', 'library');
+        unsubLibrary = onSnapshot(
+          libRef,
+          (snap) => {
+            if (snap.exists() && snap.data()?.itemsJson) {
+              try {
+                const parsed = JSON.parse(snap.data().itemsJson);
+                if (Array.isArray(parsed)) onLibraryUpdate(parsed);
+              } catch (parseErr) {
+                // Keep current state if malformed
+              }
+            } else if (!libLoaded) {
+              // Seed initial starter library to the cloud
+              const starter = getDefaultLibrary();
+              setDoc(libRef, { itemsJson: JSON.stringify(starter), updatedAt: Date.now() }).catch(() => {});
+            }
+            libLoaded = true;
+            checkReady();
+          },
+          (err) => {
+            notifyStatus('error', 'Sync Error');
+            libLoaded = true;
+            checkReady();
+          }
+        );
+
+        // Real-time listener for user's Fav Characters
+        const charsRef = doc(db, 'artifacts', appId, 'users', userId, 'koma_data', 'characters');
+        unsubChars = onSnapshot(
+          charsRef,
+          (snap) => {
+            if (snap.exists() && snap.data()?.itemsJson) {
+              try {
+                const parsed = JSON.parse(snap.data().itemsJson);
+                if (Array.isArray(parsed)) onCharactersUpdate(parsed);
+              } catch (parseErr) {
+                // Keep current state if malformed
+              }
+            } else if (!charsLoaded) {
+              // Seed initial starter characters to the cloud
+              const starterChars = getDefaultCharacters();
+              setDoc(charsRef, { itemsJson: JSON.stringify(starterChars), updatedAt: Date.now() }).catch(() => {});
+            }
+            charsLoaded = true;
+            checkReady();
+          },
+          (err) => {
+            notifyStatus('error', 'Sync Error');
+            charsLoaded = true;
+            checkReady();
+          }
+        );
+      } catch (err) {
+        notifyStatus('offline', 'Offline');
+        if (typeof onReady === 'function') onReady(null);
+      }
+    }
+
+    async function saveLibraryToCloud(items) {
+      if (!currentUser || !db) return;
+      notifyStatus('saving', currentUser.uid);
+      try {
+        const libRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'koma_data', 'library');
+        await setDoc(libRef, {
+          itemsJson: JSON.stringify(items),
+          updatedAt: Date.now()
+        });
+        notifyStatus('synced', currentUser.uid);
+      } catch (err) {
+        notifyStatus('error', 'Save Failed');
+      }
+    }
+
+    async function saveCharactersToCloud(items) {
+      if (!currentUser || !db) return;
+      notifyStatus('saving', currentUser.uid);
+      try {
+        const charsRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'koma_data', 'characters');
+        await setDoc(charsRef, {
+          itemsJson: JSON.stringify(items),
+          updatedAt: Date.now()
+        });
+        notifyStatus('synced', currentUser.uid);
+      } catch (err) {
+        notifyStatus('error', 'Save Failed');
+      }
+    }
+
+    window.KomaCloud = {
+      init: initCloud,
+      saveLibrary: saveLibraryToCloud,
+      saveCharacters: saveCharactersToCloud,
+      getUserId: () => currentUser ? currentUser.uid : null
+    };
+  </script>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION & STARTER DATA
+    // =========================================================================
+    const ANILIST_ENDPOINT = 'https://graphql.anilist.co';
+
+    const CHAR_BADGES = ['GOAT', 'Pure Aura', 'Peak Writing', 'Comfort', 'Menace'];
+
+    const STARTER_CHARACTERS = [
+      {
+        id: 27, name: 'Killua Zoldyck', native: 'キルア＝ゾルディック',
+        anime: 'Hunter x Hunter (2011)', accentColor: '#38BDF8', favorites: 42800,
+        badge: 'Pure Aura', score: 9.9, note: 'Godspeed + the best character growth in shonen.',
+        image: 'https://placehold.co/400x600/141824/38BDF8?text=Killua+Zoldyck'
+      },
+      {
+        id: 127691, name: 'Satoru Gojo', native: '五条悟',
+        anime: 'Jujutsu Kaisen', accentColor: '#818CF8', favorites: 51200,
+        badge: 'GOAT', score: 9.8, note: '“Throughout Heaven and Earth, I alone am the honored one.”',
+        image: 'https://placehold.co/400x600/161626/818CF8?text=Satoru+Gojo'
+      },
+      {
+        id: 176754, name: 'Frieren', native: 'フリーレン',
+        anime: "Frieren: Beyond Journey's End", accentColor: '#C084FC', favorites: 38400,
+        badge: 'Comfort', score: 9.7, note: 'Quietly devastating, endlessly cozy, secretly terrifying.',
+        image: 'https://placehold.co/400x600/1b1526/C084FC?text=Frieren'
+      },
+      {
+        id: 45627, name: 'Levi Ackerman', native: 'リヴァイ・アッカーマン',
+        anime: 'Attack on Titan', accentColor: '#34D399', favorites: 58900,
+        badge: 'Pure Aura', score: 9.6, note: 'Humanity’s strongest soldier. Every ODM scene is cinema.',
+        image: 'https://placehold.co/400x600/131f1b/34D399?text=Levi+Ackerman'
+      },
+      {
+        id: 28, name: 'Kurapika', native: 'クラピカ',
+        anime: 'Hunter x Hunter (2011)', accentColor: '#F43F5E', favorites: 29500,
+        badge: 'Menace', score: 9.5, note: 'Brought a shovel to a 1v1 fight. Legendary.',
+        image: 'https://placehold.co/400x600/241318/F43F5E?text=Kurapika'
+      },
+      {
+        id: 417, name: 'Lelouch Lamperouge', native: 'ルルーシュ・ランペルージ',
+        anime: 'Code Geass', accentColor: '#A855F7', favorites: 64100,
+        badge: 'Peak Writing', score: 9.6, note: 'Greatest ending in anime history. All hail Zero.',
+        image: 'https://placehold.co/400x600/1c1224/A855F7?text=Lelouch'
+      },
+      {
+        id: 10138, name: 'Thorfinn', native: 'トルフィン',
+        anime: 'Vinland Saga', accentColor: '#F97316', favorites: 31200,
+        badge: 'Peak Writing', score: 9.7, note: '“I have no enemies.” Peak redemption arc.',
+        image: 'https://placehold.co/400x600/241912/F97316?text=Thorfinn'
+      },
+      {
+        id: 1, name: 'Spike Spiegel', native: 'スパイク・スピーゲル',
+        anime: 'Cowboy Bebop', accentColor: '#FACC15', favorites: 46300,
+        badge: 'GOAT', score: 9.5, note: 'Whatever happens, happens. Effortless cool.',
+        image: 'https://placehold.co/400x600/211d12/FACC15?text=Spike+Spiegel'
+      }
+    ];
+
+    const VIBE_BOARDS = [
+      { id: 'Peak Animation', name: 'Peak Animation', desc: 'Sakuga, insane compositing, and jaw-dropping visual direction.' },
+      { id: '3 AM Existential Dread', name: '3 AM Existential', desc: 'Shows that leave you staring at the ceiling after the credits roll.' },
+      { id: 'Hype Battles', name: 'Hype Shonen', desc: 'Pure adrenaline, iconic OST drops, and unforgettable rivalries.' }
+    ];
+
+    function buildFallbackLibrary() {
+      return [
+        {
+          id: 154587, title: "Frieren: Beyond Journey's End", studio: 'MADHOUSE',
+          status: 'COMPLETED', progress: 28, episodes: 28, score: 9.8,
+          accentColor: '#C084FC', cardLayout: 'tall',
+          coverUrl: 'https://placehold.co/500x750/1b1526/C084FC?text=Frieren',
+          bannerUrl: 'https://placehold.co/1200x400/1b1526/C084FC?text=Frieren+Banner',
+          genres: ['Adventure', 'Drama', 'Fantasy'],
+          boards: ['Peak Animation', '3 AM Existential Dread'],
+          hypePoints: [
+            { ep: 1, label: 'The Journey Ends', rating: 9.2 },
+            { ep: 9, label: 'Aura the Guillotine', rating: 9.8 },
+            { ep: 18, label: 'First-Class Mage Exam', rating: 9.4 },
+            { ep: 26, label: 'Spiegel Clone Fight', rating: 10.0 }
+          ],
+          pins: [
+            { text: '“It’s a mere ten-year journey.”', meta: 'Ep 1 • Himmel’s Promise' },
+            { text: 'Evan Call’s orchestral score hits different at midnight.', meta: 'Vibe Note' }
+          ]
+        },
+        {
+          id: 145064, title: 'Jujutsu Kaisen Season 2', studio: 'MAPPA',
+          status: 'COMPLETED', progress: 23, episodes: 23, score: 9.5,
+          accentColor: '#EF4444', cardLayout: 'wide',
+          coverUrl: 'https://placehold.co/700x450/241214/EF4444?text=JJK+Shibuya',
+          bannerUrl: 'https://placehold.co/1200x400/241214/EF4444?text=JJK+Season+2',
+          genres: ['Action', 'Supernatural'],
+          boards: ['Peak Animation', 'Hype Battles'],
+          hypePoints: [
+            { ep: 3, label: 'Hidden Inventory', rating: 9.5 },
+            { ep: 9, label: 'Gojo Sealed', rating: 9.3 },
+            { ep: 16, label: 'Sukuna vs Jogo', rating: 9.9 },
+            { ep: 17, label: 'Thunderclap (Mahoraga)', rating: 10.0 }
+          ],
+          pins: [
+            { text: '“You are my special.” — Shibuya broke the internet.', meta: 'Ep 17 • Peak Sakuga' }
+          ]
+        },
+        {
+          id: 11061, title: 'Hunter x Hunter (2011)', studio: 'MADHOUSE',
+          status: 'COMPLETED', progress: 148, episodes: 148, score: 9.9,
+          accentColor: '#38BDF8', cardLayout: 'tall',
+          coverUrl: 'https://placehold.co/500x750/111a26/38BDF8?text=Hunter+x+Hunter',
+          bannerUrl: 'https://placehold.co/1200x400/111a26/38BDF8?text=Hunter+x+Hunter',
+          genres: ['Action', 'Adventure', 'Fantasy'],
+          boards: ['Hype Battles', '3 AM Existential Dread'],
+          hypePoints: [
+            { ep: 47, label: 'Yorknew City Requiem', rating: 9.6 },
+            { ep: 116, label: 'Gon’s Rage', rating: 9.8 },
+            { ep: 126, label: 'Netero vs Meruem', rating: 10.0 },
+            { ep: 135, label: 'Komugi, are you still there?', rating: 10.0 }
+          ],
+          pins: [
+            { text: '“You should enjoy the little detours to the fullest.”', meta: 'Ep 148 • World Tree' }
+          ]
+        },
+        {
+          id: 131586, title: 'Cyberpunk: Edgerunners', studio: 'Studio TRIGGER',
+          status: 'COMPLETED', progress: 10, episodes: 10, score: 9.3,
+          accentColor: '#FACC15', cardLayout: 'tall',
+          coverUrl: 'https://placehold.co/500x750/242110/FACC15?text=Edgerunners',
+          bannerUrl: 'https://placehold.co/1200x400/242110/FACC15?text=Night+City',
+          genres: ['Action', 'Sci-Fi', 'Psychological'],
+          boards: ['Peak Animation', '3 AM Existential Dread'],
+          hypePoints: [
+            { ep: 1, label: 'Sandevistan Awakens', rating: 8.9 },
+            { ep: 6, label: 'Maine’s Cyberpsychosis', rating: 9.6 },
+            { ep: 10, label: 'I Really Want to Stay at Your House', rating: 10.0 }
+          ],
+          pins: [
+            { text: 'Cannot listen to that song without staring blankly at the wall.', meta: 'Ep 10 • Moon' }
+          ]
+        },
+        {
+          id: 101348, title: 'Vinland Saga', studio: 'WIT STUDIO',
+          status: 'COMPLETED', progress: 24, episodes: 24, score: 9.4,
+          accentColor: '#F97316', cardLayout: 'wide',
+          coverUrl: 'https://placehold.co/700x450/241811/F97316?text=Vinland+Saga',
+          bannerUrl: 'https://placehold.co/1200x400/241811/F97316?text=Vinland+Saga',
+          genres: ['Action', 'Adventure', 'Drama'],
+          boards: ['3 AM Existential Dread'],
+          hypePoints: [
+            { ep: 4, label: 'A True Warrior', rating: 9.5 },
+            { ep: 18, label: 'Out of the Cradle', rating: 9.2 },
+            { ep: 24, label: 'End of the Prologue', rating: 10.0 }
+          ],
+          pins: [
+            { text: '“A true warrior needs no sword.”', meta: 'Ep 4 • Thors' }
+          ]
+        },
+        {
+          id: 127230, title: 'Chainsaw Man', studio: 'MAPPA',
+          status: 'WATCHING', progress: 9, episodes: 12, score: 9.1,
+          accentColor: '#FB7185', cardLayout: 'tall',
+          coverUrl: 'https://placehold.co/500x750/261217/FB7185?text=Chainsaw+Man',
+          bannerUrl: 'https://placehold.co/1200x400/261217/FB7185?text=Chainsaw+Man',
+          genres: ['Action', 'Horror', 'Supernatural'],
+          boards: ['Peak Animation', 'Hype Battles'],
+          hypePoints: [
+            { ep: 1, label: 'Dog & Chainsaw', rating: 9.1 },
+            { ep: 8, label: 'Gunfire', rating: 9.7 },
+            { ep: 9, label: 'From Kyoto', rating: 9.4 }
+          ],
+          pins: [
+            { text: 'Every single episode having its own ED song is pure luxury.', meta: 'Direction Note' }
+          ]
+        },
+        {
+          id: 9253, title: 'Steins;Gate', studio: 'White Fox',
+          status: 'COMPLETED', progress: 24, episodes: 24, score: 9.7,
+          accentColor: '#34D399', cardLayout: 'tall',
+          coverUrl: 'https://placehold.co/500x750/11221b/34D399?text=Steins+Gate',
+          bannerUrl: 'https://placehold.co/1200x400/11221b/34D399?text=Steins+Gate',
+          genres: ['Drama', 'Sci-Fi', 'Thriller'],
+          boards: ['3 AM Existential Dread'],
+          hypePoints: [
+            { ep: 1, label: 'Turning Point', rating: 8.4 },
+            { ep: 12, label: 'Dogma in Ergosphere', rating: 9.8 },
+            { ep: 22, label: 'Being Meltdown', rating: 10.0 },
+            { ep: 24, label: 'El Psy Kongroo', rating: 9.9 }
+          ],
+          pins: [
+            { text: '“No one knows what the future holds. That’s why its potential is infinite.”', meta: 'Ep 24' }
+          ]
+        },
+        {
+          id: 171018, title: 'DAN DA DAN', studio: 'Science SARU',
+          status: 'WATCHING', progress: 8, episodes: 12, score: 9.2,
+          accentColor: '#EC4899', cardLayout: 'tall',
+          coverUrl: 'https://placehold.co/500x750/24111d/EC4899?text=DAN+DA+DAN',
+          bannerUrl: 'https://placehold.co/1200x400/24111d/EC4899?text=DAN+DA+DAN',
+          genres: ['Action', 'Comedy', 'Sci-Fi'],
+          boards: ['Peak Animation', 'Hype Battles'],
+          hypePoints: [
+            { ep: 1, label: 'Turbo Granny', rating: 9.3 },
+            { ep: 4, label: 'Kicking Turbo Granny’s Crone', rating: 9.5 },
+            { ep: 7, label: 'To a Kinder World', rating: 10.0 }
+          ],
+          pins: [
+            { text: 'Episode 7 switched from unhinged comedy to absolute cinema.', meta: 'Ep 7 • Acrobatic Silky' }
+          ]
+        },
+        {
+          id: 16498, title: 'Attack on Titan', studio: 'WIT STUDIO',
+          status: 'COMPLETED', progress: 25, episodes: 25, score: 9.5,
+          accentColor: '#A3E635', cardLayout: 'wide',
+          coverUrl: 'https://placehold.co/700x450/192112/A3E635?text=Attack+on+Titan',
+          bannerUrl: 'https://placehold.co/1200x400/192112/A3E635?text=Attack+on+Titan',
+          genres: ['Action', 'Drama', 'Mystery'],
+          boards: ['Hype Battles', '3 AM Existential Dread'],
+          hypePoints: [
+            { ep: 1, label: 'To You, in 2000 Years', rating: 9.6 },
+            { ep: 21, label: 'Crushing Blow', rating: 9.8 },
+            { ep: 25, label: 'Wall Sina', rating: 9.5 }
+          ],
+          pins: [
+            { text: 'Hiroyuki Sawano’s soundtrack still gives instant chills.', meta: 'OST Pin' }
+          ]
+        },
+        {
+          id: 1, title: 'Cowboy Bebop', studio: 'Sunrise',
+          status: 'COMPLETED', progress: 26, episodes: 26, score: 9.4,
+          accentColor: '#60A5FA', cardLayout: 'tall',
+          coverUrl: 'https://placehold.co/500x750/121926/60A5FA?text=Cowboy+Bebop',
+          bannerUrl: 'https://placehold.co/1200x400/121926/60A5FA?text=Cowboy+Bebop',
+          genres: ['Action', 'Adventure', 'Sci-Fi'],
+          boards: ['3 AM Existential Dread'],
+          hypePoints: [
+            { ep: 5, label: 'Ballad of Fallen Angels', rating: 9.7 },
+            { ep: 24, label: 'Hard Luck Woman', rating: 9.5 },
+            { ep: 26, label: 'The Real Folk Blues', rating: 10.0 }
+          ],
+          pins: [
+            { text: '“You’re gonna carry that weight.”', meta: 'Ep 26 • Finale' }
+          ]
+        }
+      ];
+    }
+
+    function buildFallbackRadar() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      return [
+        {
+          id: 171018, title: 'DAN DA DAN', episode: 9,
+          airingAt: nowSec + 2 * 3600 + 18 * 60 + 42,
+          accentColor: '#EC4899',
+          coverUrl: 'https://placehold.co/160x220/24111d/EC4899?text=DDD'
+        },
+        {
+          id: 151807, title: 'Solo Leveling S2', episode: 6,
+          airingAt: nowSec + 14 * 3600 + 35 * 60,
+          accentColor: '#38BDF8',
+          coverUrl: 'https://placehold.co/160x220/111c26/38BDF8?text=SL+S2'
+        },
+        {
+          id: 163134, title: 'Re:ZERO Season 3', episode: 11,
+          airingAt: nowSec + 29 * 3600 + 10 * 60,
+          accentColor: '#A855F7',
+          coverUrl: 'https://placehold.co/160x220/1d1226/A855F7?text=ReZero'
+        },
+        {
+          id: 170942, title: 'Blue Box', episode: 14,
+          airingAt: nowSec + 52 * 3600 + 45 * 60,
+          accentColor: '#34D399',
+          coverUrl: 'https://placehold.co/160x220/11221b/34D399?text=Blue+Box'
+        }
+      ];
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let library = [];
+    let characters3D = [];
+    let radarShows = [];
+    let activeFilter = 'ALL';
+    let currentView = 'feed';
+    let activeDetailId = null;
+    let countdownInterval = null;
+
+    // 3D Character Tab State
+    let char3DMode = 'podium'; // 'podium' | 'orbit'
+    let orbitAngle = 0;
+    let orbitPage = 0;
+    let isAutoOrbit = true;
+    let orbitRafId = null;
+    let isDraggingOrbit = false;
+    let orbitDragStartX = 0;
+    let orbitDragStartAngle = 0;
+    let activeInspectCharId = null;
+    let isInspectorFlipped = false;
+    let searchMode = 'anime'; // 'anime' | 'character' | 'custom'
+    let draggedCharIndex = null;
+    let charFilterBadge = 'ALL';
+    let charDeckSearchQuery = '';
+    let searchDebounceTimer = null;
+    let cloudUserId = null;
+    let cloudSyncState = 'connecting';
+
+    // =========================================================================
+    // 3. CLOUD STORAGE HELPERS
+    // =========================================================================
+    const LOCAL_LIB_KEY = 'koma_library_v1';
+    const LOCAL_CHARS_KEY = 'koma_characters_v1';
+
+    function readLocal(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Array.isArray(parsed) ? parsed : null;
+      } catch (e) { return null; }
+    }
+
+    function writeLocal(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+
+    function loadState() {
+      library = readLocal(LOCAL_LIB_KEY) || buildFallbackLibrary();
+      characters3D = readLocal(LOCAL_CHARS_KEY) || STARTER_CHARACTERS.map(c => ({ ...c }));
+      radarShows = buildFallbackRadar();
+    }
+
+    function saveLibrary() {
+      writeLocal(LOCAL_LIB_KEY, library);
+      if (window.KomaCloud && typeof window.KomaCloud.saveLibrary === 'function') {
+        window.KomaCloud.saveLibrary(library);
+      }
+    }
+
+    function saveCharacters3D() {
+      writeLocal(LOCAL_CHARS_KEY, characters3D);
+      if (window.KomaCloud && typeof window.KomaCloud.saveCharacters === 'function') {
+        window.KomaCloud.saveCharacters(characters3D);
+      }
+    }
+
+    function updateCloudStatusUI(state, detail = '') {
+      cloudSyncState = state;
+      if (state === 'synced' && detail) cloudUserId = detail;
+
+      const dot = document.getElementById('cloud-status-dot');
+      const txt = document.getElementById('cloud-status-text');
+      if (!dot || !txt) return;
+
+      if (state === 'synced') {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]';
+        txt.textContent = 'Cloud Saved';
+      } else if (state === 'saving') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        txt.textContent = 'Saving...';
+      } else if (state === 'connecting') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        txt.textContent = 'Syncing...';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-zinc-500';
+        txt.textContent = detail || 'Session Only';
+      }
+    }
+
+    function copySyncId() {
+      if (!cloudUserId) return;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = cloudUserId;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied Cloud Sync ID!', '#38BDF8');
+      } catch (err) {
+        showToast('Could not copy Sync ID', '#F43F5E');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // =========================================================================
+    // 4. ANILIST GRAPHQL API CLIENT & HYDRATION
+    // =========================================================================
+    async function queryAniList(query, variables = {}) {
+      const res = await fetch(ANILIST_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ query, variables })
+      });
+      if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
+      const json = await res.json();
+      if (json.errors) throw new Error(json.errors[0]?.message || 'AniList GraphQL Error');
+      return json.data;
+    }
+
+    async function hydrateFromAniList() {
+      const animeIds = library.map(a => a.id).filter(id => id < 1000000000);
+      const charIds = characters3D.map(c => c.id).filter(id => id < 1000000000);
+
+      const query = `
+        query HydrateKoma($animeIds: [Int], $charIds: [Int]) {
+          lib: Page(page: 1, perPage: 50) {
+            media(id_in: $animeIds, type: ANIME) {
+              id
+              title { english romaji }
+              coverImage { extraLarge color }
+              bannerImage
+              episodes
+              genres
+              studios(isMain: true) { nodes { name } }
+            }
+          }
+          airing: Page(page: 1, perPage: 10) {
+            media(status: RELEASING, type: ANIME, sort: POPULARITY_DESC) {
+              id
+              title { english romaji }
+              coverImage { large color }
+              nextAiringEpisode { airingAt episode }
+            }
+          }
+          chars: Page(page: 1, perPage: 50) {
+            characters(id_in: $charIds) {
+              id
+              name { full native }
+              image { large }
+              favourites
+              media(perPage: 1, sort: POPULARITY_DESC) {
+                nodes {
+                  title { english romaji }
+                  coverImage { color }
+                }
+              }
+            }
+          }
+        }
+      `;
+
+      try {
+        const data = await queryAniList(query, { animeIds, charIds });
+
+        // Hydrate library cover art, banners, and accent colors
+        const mediaMap = new Map((data.lib?.media || []).map(m => [m.id, m]));
+        library.forEach(item => {
+          const live = mediaMap.get(item.id);
+          if (live) {
+            if (live.coverImage?.extraLarge) item.coverUrl = live.coverImage.extraLarge;
+            if (live.bannerImage) item.bannerUrl = live.bannerImage;
+            if (live.coverImage?.color) item.accentColor = live.coverImage.color;
+            if (live.episodes) item.episodes = live.episodes;
+            if (live.studios?.nodes?.[0]?.name) item.studio = live.studios.nodes[0].name;
+          }
+        });
+        saveLibrary();
+
+        // Hydrate live airing radar
+        const liveAiring = (data.airing?.media || [])
+          .filter(m => m.nextAiringEpisode && m.nextAiringEpisode.airingAt)
+          .slice(0, 8)
+          .map(m => ({
+            id: m.id,
+            title: m.title.english || m.title.romaji,
+            episode: m.nextAiringEpisode.episode,
+            airingAt: m.nextAiringEpisode.airingAt,
+            accentColor: m.coverImage?.color || '#8B5CF6',
+            coverUrl: m.coverImage?.large || 'https://placehold.co/160x220/181822/ffffff?text=Anime'
+          }));
+        if (liveAiring.length > 0) {
+          radarShows = liveAiring;
+        }
+
+        // Hydrate 3D characters portraits & favorite counts
+        const charMap = new Map((data.chars?.characters || []).map(c => [c.id, c]));
+        characters3D.forEach(c => {
+          const live = charMap.get(c.id);
+          if (live) {
+            if (live.image?.large) c.image = live.image.large;
+            if (live.favourites) c.favorites = live.favourites;
+            if (live.name?.native) c.native = live.name.native;
+          }
+        });
+        saveCharacters3D();
+
+        setApiStatus(true, 'AniList Live');
+        renderAll();
+        if (currentView === 'characters3d') renderCharacters3D();
+        if (currentView === 'moodboards') renderMoodboards();
+      } catch (err) {
+        setApiStatus(false, 'Offline Mode');
+      }
+    }
+
+    function setApiStatus(isOnline, label) {
+      const dot = document.getElementById('api-status-dot');
+      const txt = document.getElementById('api-status-text');
+      if (dot) dot.className = `w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-400'}`;
+      if (txt) txt.textContent = label;
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & VIEW SWITCHING
+    // =========================================================================
+    function switchView(view) {
+      currentView = view;
+      document.getElementById('feed-view').classList.toggle('hidden', view !== 'feed');
+      document.getElementById('moodboards-view').classList.toggle('hidden', view !== 'moodboards');
+      document.getElementById('characters3d-view').classList.toggle('hidden', view !== 'characters3d');
+      document.getElementById('radar-section').classList.toggle('hidden', view === 'characters3d');
+
+      // Update dock active pill styles
+      const dockMap = {
+        feed: document.getElementById('dock-feed'),
+        characters3d: document.getElementById('dock-characters3d'),
+        moodboards: document.getElementById('dock-moodboards')
+      };
+
+      Object.entries(dockMap).forEach(([key, btn]) => {
+        if (!btn) return;
+        if (key === view) {
+          btn.className = key === 'characters3d'
+            ? 'dock-btn relative flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full text-xs font-semibold transition whitespace-nowrap bg-gradient-to-r from-amber-300 to-yellow-400 text-obsidian shadow-lg shadow-amber-400/20'
+            : 'dock-btn flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full text-xs font-semibold transition bg-white text-obsidian';
+        } else {
+          btn.className = key === 'characters3d'
+            ? 'dock-btn relative flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full text-xs font-semibold text-amber-300 hover:text-white hover:bg-white/[0.08] transition whitespace-nowrap'
+            : 'dock-btn flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.08] transition';
+        }
+      });
+
+      if (view === 'moodboards') renderMoodboards();
+      if (view === 'characters3d') {
+        renderCharacters3D();
+        if (char3DMode === 'orbit') startOrbitLoop();
+      } else {
+        stopOrbitLoop();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. ON AIR RADAR, FILTER BAR & MASONRY FEED
+    // =========================================================================
+    function formatCountdown(airingAtSec) {
+      const diff = Math.max(0, airingAtSec - Math.floor(Date.now() / 1000));
+      if (diff <= 0) return 'Airing Now!';
+      const d = Math.floor(diff / 86400);
+      const h = Math.floor((diff % 86400) / 3600);
+      const m = Math.floor((diff % 3600) / 60);
+      const s = diff % 60;
+      if (d > 0) return `${d}d ${h}h ${m}m`;
+      return `${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+    }
+
+    function renderRadar() {
+      const container = document.getElementById('radar-container');
+      if (!container) return;
+
+      container.innerHTML = radarShows.map((show, i) => {
+        const accent = show.accentColor || '#8B5CF6';
+        return `
+          <div
+            class="glass shrink-0 w-72 rounded-2xl p-3 flex items-center gap-3.5 border hover:border-white/25 transition group"
+            style="border-color: ${hexToRgba(accent, 0.25)};"
+          >
+            <img
+              src="${show.coverUrl}"
+              alt="${escapeHtml(show.title)}"
+              onerror="this.src='https://placehold.co/120x160/181822/ffffff?text=EP'"
+              class="w-12 h-16 rounded-xl object-cover shrink-0 shadow-md"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-white/[0.08]" style="color:${accent}">
+                  EP ${show.episode}
+                </span>
+                <span data-countdown-idx="${i}" class="text-[11px] font-mono text-emerald-300 font-semibold truncate">
+                  ${formatCountdown(show.airingAt)}
+                </span>
+              </div>
+              <h3 class="font-display font-bold text-sm text-white truncate mt-1">${escapeHtml(show.title)}</h3>
+              <button
+                onclick="quickLogRadarEp(${i})"
+                class="mt-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/[0.07] hover:bg-white text-zinc-200 hover:text-obsidian transition"
+              >+1 Ep Watched</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startCountdownTick() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        document.querySelectorAll('[data-countdown-idx]').forEach(el => {
+          const idx = Number(el.getAttribute('data-countdown-idx'));
+          const show = radarShows[idx];
+          if (show) el.textContent = formatCountdown(show.airingAt);
+        });
+      }, 1000);
+    }
+
+    function quickLogRadarEp(idx) {
+      const show = radarShows[idx];
+      if (!show) return;
+      const existing = library.find(a => a.id === show.id);
+      if (existing) {
+        stepAnimeEpisode(existing.id, 1);
+      } else {
+        showToast(`Logged Ep ${show.episode} of ${show.title}!`, show.accentColor);
+      }
+    }
+
+    function setFeedFilter(filterKey) {
+      activeFilter = filterKey;
+      renderFilterBar();
+      renderMasonry();
+    }
+
+    function renderFilterBar() {
+      const bar = document.getElementById('filter-bar');
+      if (!bar) return;
+
+      const pills = [
+        { key: 'ALL', label: 'All Shows' },
+        { key: 'WATCHING', label: 'Watching' },
+        { key: 'COMPLETED', label: 'Completed' },
+        ...VIBE_BOARDS.map(b => ({ key: `BOARD:${b.id}`, label: `✦ ${b.name}` }))
+      ];
+
+      bar.innerHTML = pills.map(p => {
+        const active = activeFilter === p.key;
+        return `
+          <button
+            onclick="setFeedFilter('${p.key.replace(/'/g, "\\'")}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition border ${
+              active
+                ? 'bg-white text-obsidian border-white shadow-md shadow-white/10'
+                : 'bg-white/[0.04] text-zinc-300 border-white/[0.08] hover:bg-white/[0.1] hover:text-white'
+            }"
+          >${escapeHtml(p.label)}</button>
+        `;
+      }).join('');
+    }
+
+    function renderMasonry() {
+      const grid = document.getElementById('masonry-grid');
+      if (!grid) return;
+
+      const sortVal = document.getElementById('feed-sort')?.value || 'score';
+      let items = [...library];
+
+      if (activeFilter === 'WATCHING' || activeFilter === 'COMPLETED') {
+        items = items.filter(a => a.status === activeFilter);
+      } else if (activeFilter.startsWith('BOARD:')) {
+        const boardId = activeFilter.slice(6);
+        items = items.filter(a => (a.boards || []).includes(boardId));
+      }
+
+      if (sortVal === 'score') {
+        items.sort((a, b) => (b.score || 0) - (a.score || 0));
+      } else if (sortVal === 'progress') {
+        items.sort((a, b) => (b.progress || 0) - (a.progress || 0));
+      } else if (sortVal === 'title') {
+        items.sort((a, b) => a.title.localeCompare(b.title));
+      }
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass rounded-3xl p-10 text-center space-y-2">
+            <p class="font-display font-bold text-lg text-white">No anime in this view yet</p>
+            <p class="text-xs text-zinc-400">Hit the + button in the dock to search and add shows live from AniList.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const cardsHtml = [];
+      items.forEach((anime, index) => {
+        const accent = anime.accentColor || '#8B5CF6';
+        const isWide = anime.cardLayout === 'wide';
+        const aspectClass = isWide ? 'aspect-[16/11]' : 'aspect-[2/3]';
+        const imgSrc = isWide && anime.bannerUrl ? anime.bannerUrl : anime.coverUrl;
+        const epTotal = anime.episodes || '?';
+        const pct = anime.episodes ? Math.min(100, Math.round((anime.progress / anime.episodes) * 100)) : 50;
+
+        cardsHtml.push(`
+          <article
+            onclick="openDetailModal(${anime.id})"
+            style="--card-glow: ${hexToRgba(accent, 0.38)}; --card-border: ${hexToRgba(accent, 0.55)};"
+            class="masonry-card group relative rounded-2xl overflow-hidden bg-surface border border-white/[0.08] cursor-pointer mb-5"
+          >
+            <div class="relative ${aspectClass} w-full overflow-hidden">
+              <img
+                src="${imgSrc}"
+                alt="${escapeHtml(anime.title)}"
+                onerror="this.src='https://placehold.co/500x700/181822/ffffff?text=Anime'"
+                class="w-full h-full object-cover transition duration-700 group-hover:scale-105"
+              />
+              <!-- Gradient Scrim -->
+              <div class="absolute inset-0 bg-gradient-to-t from-[#0B0B0F] via-[#0B0B0F]/30 to-transparent"></div>
+
+              <!-- Top Badges -->
+              <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/65 backdrop-blur-md border border-white/15 text-zinc-100">
+                  ${escapeHtml(anime.status)}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  ${anime.status === 'WATCHING' ? `
+                    <button
+                      onclick="event.stopPropagation(); stepAnimeEpisode(${anime.id}, 1);"
+                      class="touch-reveal opacity-100 sm:opacity-0 sm:group-hover:opacity-100 px-2.5 py-1 rounded-full text-[10px] font-bold text-obsidian transition shadow-lg"
+                      style="background:${accent}"
+                      title="Quick +1 Episode"
+                    >+1 Ep</button>
+                  ` : ''}
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-display font-bold bg-black/65 backdrop-blur-md border border-white/15" style="color:${accent}">
+                    ★ ${Number(anime.score || 0).toFixed(1)}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Bottom Metadata Overlay -->
+              <div class="absolute bottom-0 inset-x-0 p-4 space-y-2">
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.16em] text-zinc-300/80 font-semibold">${escapeHtml(anime.studio || 'Anime')}</p>
+                  <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug line-clamp-2">${escapeHtml(anime.title)}</h3>
+                </div>
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-[11px] text-zinc-300">
+                    <span>EP ${anime.progress} / ${epTotal}</span>
+                    <span>${pct}%</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-white/15 overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background:${accent};"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `);
+
+        // Interleave an aesthetic pinned quote card every 3rd anime if it has pins
+        if (index % 3 === 1 && anime.pins && anime.pins.length > 0) {
+          const pin = anime.pins[0];
+          cardsHtml.push(`
+            <div
+              onclick="openDetailModal(${anime.id})"
+              style="--card-glow: ${hexToRgba(accent, 0.28)}; border-color: ${hexToRgba(accent, 0.25)}; background: linear-gradient(145deg, ${hexToRgba(accent, 0.14)}, rgba(19,19,26,0.9));"
+              class="masonry-card rounded-2xl p-5 border cursor-pointer mb-5 space-y-3"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-[0.2em]" style="color:${accent}">Pinned Quote</span>
+                <span class="text-[10px] text-zinc-400">${escapeHtml(pin.meta || anime.title)}</span>
+              </div>
+              <p class="font-display text-base text-zinc-100 leading-relaxed">${escapeHtml(pin.text)}</p>
+              <p class="text-[11px] text-zinc-400 font-medium">— ${escapeHtml(anime.title)}</p>
+            </div>
+          `);
+        }
+      });
+
+      grid.innerHTML = cardsHtml.join('');
+    }
+
+    function stepAnimeEpisode(animeId, delta) {
+      const anime = library.find(a => a.id === animeId);
+      if (!anime) return;
+      const maxEp = anime.episodes || 999;
+      anime.progress = Math.max(0, Math.min(maxEp, (anime.progress || 0) + delta));
+      if (anime.episodes && anime.progress >= anime.episodes) {
+        anime.status = 'COMPLETED';
+      }
+      saveLibrary();
+      renderMasonry();
+      if (activeDetailId === animeId) openDetailModal(animeId);
+      showToast(`${anime.title} — EP ${anime.progress}/${anime.episodes || '?'}`, anime.accentColor);
+    }
+
+    // =========================================================================
+    // 6A. VIBE MOODBOARDS VIEW
+    // =========================================================================
+    function renderMoodboards() {
+      const grid = document.getElementById('moodboards-grid');
+      if (!grid) return;
+
+      grid.innerHTML = VIBE_BOARDS.map(board => {
+        const shows = library.filter(a => (a.boards || []).includes(board.id));
+        const covers = shows.slice(0, 3);
+        const accent = covers[0]?.accentColor || '#A78BFA';
+
+        return `
+          <div
+            onclick="openMoodboardFilter('${board.id.replace(/'/g, "\\'")}')"
+            class="glass rounded-3xl overflow-hidden cursor-pointer group hover:border-white/25 transition flex flex-col"
+          >
+            <div class="h-44 grid grid-cols-3 gap-1 p-1.5 bg-black/40">
+              ${[0, 1, 2].map(i => {
+                const s = covers[i];
+                if (!s) return `<div class="rounded-xl bg-white/[0.03] border border-white/[0.05]"></div>`;
+                return `
+                  <div class="relative rounded-xl overflow-hidden">
+                    <img src="${s.coverUrl}" alt="${escapeHtml(s.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between">
+                  <h3 class="font-display font-bold text-xl text-white">${escapeHtml(board.name)}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/[0.07]" style="color:${accent}">${shows.length} shows</span>
+                </div>
+                <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${escapeHtml(board.desc)}</p>
+              </div>
+              <span class="text-xs font-semibold text-zinc-300 group-hover:text-white transition">Open Vibe Board &rarr;</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openMoodboardFilter(boardId) {
+      activeFilter = `BOARD:${boardId}`;
+      switchView('feed');
+      renderFilterBar();
+      renderMasonry();
+    }
+
+    // =========================================================================
+    // 6B. INTERACTIVE 3D MY FAV CHARACTERS
+    // =========================================================================
+    function setChar3DMode(mode) {
+      char3DMode = mode;
+      const isPodium = mode === 'podium';
+      document.getElementById('char3d-podium-container').classList.toggle('hidden', !isPodium);
+      document.getElementById('char3d-orbit-container').classList.toggle('hidden', isPodium);
+
+      document.getElementById('mode-podium-btn').className = isPodium
+        ? 'px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white text-obsidian'
+        : 'px-4 py-1.5 rounded-full text-xs font-semibold transition text-zinc-300 hover:text-white';
+      document.getElementById('mode-orbit-btn').className = !isPodium
+        ? 'px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white text-obsidian'
+        : 'px-4 py-1.5 rounded-full text-xs font-semibold transition text-zinc-300 hover:text-white';
+
+      renderCharacters3D();
+      if (!isPodium) startOrbitLoop();
+      else stopOrbitLoop();
+    }
+
+    function setCharBadgeFilter(badge) {
+      charFilterBadge = badge;
+      renderPodiumAndDeck();
+    }
+
+    function setCharDeckSearch(q) {
+      charDeckSearchQuery = q.trim().toLowerCase();
+      renderPodiumAndDeck();
+    }
+
+    function renderCharacters3D() {
+      const totalPill = document.getElementById('total-chars-pill');
+      if (totalPill) totalPill.textContent = `${characters3D.length} ${characters3D.length === 1 ? 'Character' : 'Characters'}`;
+      updateHeaderCounts();
+
+      if (char3DMode === 'podium') {
+        renderPodiumAndDeck();
+      } else {
+        renderOrbitStage();
+      }
+    }
+
+    function build3DCharacterCardHtml(char, rankIdx, opts = {}) {
+      const rank = rankIdx + 1;
+      const accent = char.accentColor || '#A78BFA';
+      const isTop1 = rank === 1;
+      const isTop2 = rank === 2;
+      const isTop3 = rank === 3;
+      const medalColor = isTop1 ? '#FACC15' : isTop2 ? '#E2E8F0' : isTop3 ? '#F97316' : accent;
+      const rankLabel = isTop1 ? '👑 #1' : `#${rank}`;
+      const draggableAttrs = opts.draggable
+        ? `draggable="true" ondragstart="handleCharDragStart(event, ${rankIdx})" ondragover="handleCharDragOver(event)" ondragleave="handleCharDragLeave(event)" ondrop="handleCharDrop(event, ${rankIdx})"`
+        : '';
+
+      return `
+        <div
+          class="card-3d-wrap relative group"
+          ${draggableAttrs}
+        >
+          <div
+            onclick="openCharInspector(${char.id})"
+            onmousemove="tilt3DCard(event, this)"
+            onmouseleave="reset3DCard(this)"
+            ontouchmove="tilt3DCardTouch(event, this)"
+            ontouchend="reset3DCard(this)"
+            ontouchcancel="reset3DCard(this)"
+            style="border-color: ${hexToRgba(medalColor, 0.45)}; box-shadow: 0 18px 36px -14px ${hexToRgba(accent, 0.45)};"
+            class="card-3d relative aspect-[2/3] w-full rounded-2xl overflow-hidden bg-[#14141D] border cursor-pointer select-none"
+          >
+            <!-- Character Art -->
+            <img
+              src="${char.image}"
+              alt="${escapeHtml(char.name)}"
+              onerror="this.src='https://placehold.co/400x600/161622/ffffff?text=${encodeURIComponent(char.name)}'"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#09090D]/25 to-transparent"></div>
+            <div class="holo-glare"></div>
+
+            <!-- Top Floating Rank & Score -->
+            <div class="layer-z-2 absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-display font-bold shadow-lg" style="background:${medalColor}; color:#0B0B0F;">
+                ${rankLabel}
+              </span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/70 backdrop-blur-md border border-white/15 text-white">
+                ★ ${Number(char.score || 9.0).toFixed(1)}
+              </span>
+            </div>
+
+            <!-- Bottom Nameplate -->
+            <div class="layer-z-1 absolute bottom-0 inset-x-0 p-3.5 space-y-1">
+              <span class="inline-block px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider bg-white/10 backdrop-blur-md border border-white/10" style="color:${accent}">
+                ${escapeHtml(char.badge || 'Fav')}
+              </span>
+              <h4 class="font-display font-bold text-sm sm:text-base text-white leading-tight truncate">${escapeHtml(char.name)}</h4>
+              <p class="text-[11px] text-zinc-300/80 truncate">${escapeHtml(char.anime)}</p>
+            </div>
+          </div>
+
+          ${!opts.hideControls ? `
+            <div class="mt-2 flex items-center justify-between px-1 opacity-100 sm:opacity-80 sm:group-hover:opacity-100 transition">
+              <div class="flex items-center gap-1">
+                ${rankIdx > 0 ? `
+                  <button onclick="event.stopPropagation(); moveCharRank(${rankIdx}, ${rankIdx - 1})" class="w-7 h-7 sm:w-6 sm:h-6 rounded-lg bg-white/[0.08] hover:bg-white/20 text-zinc-200 text-[11px] sm:text-[10px] flex items-center justify-center" title="Move Up">↑</button>
+                ` : ''}
+                ${rankIdx < characters3D.length - 1 ? `
+                  <button onclick="event.stopPropagation(); moveCharRank(${rankIdx}, ${rankIdx + 1})" class="w-7 h-7 sm:w-6 sm:h-6 rounded-lg bg-white/[0.08] hover:bg-white/20 text-zinc-200 text-[11px] sm:text-[10px] flex items-center justify-center" title="Move Down">↓</button>
+                ` : ''}
+              </div>
+              <div class="flex items-center gap-1">
+                ${rankIdx > 0 ? `
+                  <button onclick="event.stopPropagation(); crownCharacter(${rankIdx})" class="px-2.5 py-1 sm:px-2 sm:py-0.5 rounded-lg bg-amber-400/15 hover:bg-amber-400 text-amber-300 hover:text-obsidian text-[10px] font-bold transition" title="Crown as #1">👑 #1</button>
+                ` : ''}
+                <button onclick="event.stopPropagation(); deleteCharacter(${rankIdx})" class="w-7 h-7 sm:w-6 sm:h-6 rounded-lg bg-white/[0.07] hover:bg-rose-500/80 text-zinc-300 hover:text-white text-[11px] sm:text-[10px] flex items-center justify-center transition" title="Remove">✕</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderPodiumAndDeck() {
+      const podiumStage = document.getElementById('char3d-podium-stage');
+      const deckGrid = document.getElementById('char3d-deck-grid');
+      if (!podiumStage || !deckGrid) return;
+
+      // Render Top 3 Podium in visual order: #2 (left), #1 (center elevated), #3 (right)
+      const podiumSlots = [
+        { idx: 1, height: 'h-16', label: '2ND PLACE', glow: 'rgba(226, 232, 240, 0.3)', order: 'order-2 md:order-1' },
+        { idx: 0, height: 'h-24', label: '1ST PLACE', glow: 'rgba(250, 204, 21, 0.48)', order: 'order-1 md:order-2 md:-translate-y-4' },
+        { idx: 2, height: 'h-12', label: '3RD PLACE', glow: 'rgba(249, 115, 22, 0.35)', order: 'order-3' }
+      ];
+
+      podiumStage.innerHTML = podiumSlots.map(slot => {
+        const char = characters3D[slot.idx];
+        if (!char) {
+          return `
+            <div class="${slot.order} flex flex-col items-center">
+              <div class="w-full max-w-[210px] aspect-[2/3] rounded-2xl border border-dashed border-white/15 flex items-center justify-center text-xs text-zinc-500">
+                Empty Slot #${slot.idx + 1}
+              </div>
+              <div class="w-full max-w-[230px] ${slot.height} mt-3 rounded-t-2xl pedestal-3d flex items-center justify-center text-[10px] font-bold tracking-[0.2em] text-zinc-500" style="--pedestal-glow:${slot.glow}">
+                ${slot.label}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="${slot.order} flex flex-col items-center">
+            <div class="w-full max-w-[220px]">
+              ${build3DCharacterCardHtml(char, slot.idx, { draggable: true })}
+            </div>
+            <div class="w-full max-w-[240px] ${slot.height} mt-3 rounded-t-2xl pedestal-3d flex flex-col items-center justify-center px-3" style="--pedestal-glow:${slot.glow}">
+              <span class="text-[10px] font-display font-bold tracking-[0.22em] text-zinc-300">${slot.label}</span>
+              <span class="text-[11px] text-zinc-400 truncate max-w-full mt-0.5">${escapeHtml(char.name)}</span>
+            </div>
+            <div class="w-4/5 pedestal-reflection" style="--pedestal-glow:${slot.glow}"></div>
+          </div>
+        `;
+      }).join('');
+
+      // Badge Filter Pills
+      const badgeBar = document.getElementById('char-badge-filters');
+      if (badgeBar) {
+        const badgeOptions = ['ALL', ...CHAR_BADGES];
+        badgeBar.innerHTML = badgeOptions.map(b => `
+          <button
+            onclick="setCharBadgeFilter('${b}')"
+            class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition border ${
+              charFilterBadge === b
+                ? 'bg-white text-obsidian border-white'
+                : 'bg-white/[0.04] text-zinc-400 border-white/10 hover:text-white'
+            }"
+          >${b === 'ALL' ? 'All' : b}</button>
+        `).join('');
+      }
+
+      // Build Contenders Deck (#4+, or all matching when searching/filtering)
+      const isFiltering = charFilterBadge !== 'ALL' || charDeckSearchQuery.length > 0;
+      const deckEntries = characters3D
+        .map((char, realIdx) => ({ char, realIdx }))
+        .filter(({ char, realIdx }) => {
+          if (!isFiltering && realIdx < 3) return false;
+          if (charFilterBadge !== 'ALL' && char.badge !== charFilterBadge) return false;
+          if (charDeckSearchQuery) {
+            const hay = `${char.name} ${char.anime} ${char.badge || ''} ${char.note || ''}`.toLowerCase();
+            if (!hay.includes(charDeckSearchQuery)) return false;
+          }
+          return true;
+        });
+
+      const deckCount = document.getElementById('deck-count');
+      if (deckCount) {
+        deckCount.textContent = isFiltering
+          ? `(${deckEntries.length} matching)`
+          : `(${deckEntries.length} contenders below podium)`;
+      }
+
+      if (deckEntries.length === 0) {
+        deckGrid.innerHTML = `
+          <div class="col-span-full glass rounded-2xl p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-white">${isFiltering ? 'No characters match your filter' : 'Add more characters to build your deck!'}</p>
+            <p class="text-xs text-zinc-400">Use the + Add Characters button to search AniList or create custom 3D cards.</p>
+          </div>
+        `;
+      } else {
+        deckGrid.innerHTML = deckEntries
+          .map(({ char, realIdx }) => build3DCharacterCardHtml(char, realIdx, { draggable: true }))
+          .join('');
+      }
+    }
+
+    // 3D Card Mouse & Touch Tilt + Holographic Glare
+    function tilt3DCard(e, el) {
+      const rect = el.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      const rotateY = (x - 0.5) * 26;
+      const rotateX = (0.5 - y) * 26;
+
+      el.classList.remove('is-resetting');
+      el.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.03, 1.03, 1.03)`;
+      el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    }
+
+    function tilt3DCardTouch(e, el) {
+      const touch = e.touches && e.touches[0];
+      if (!touch) return;
+      const rect = el.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (touch.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (touch.clientY - rect.top) / rect.height));
+      const rotateY = (x - 0.5) * 24;
+      const rotateX = (0.5 - y) * 24;
+
+      el.classList.remove('is-resetting');
+      el.classList.add('is-touching');
+      el.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+      el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    }
+
+    function reset3DCard(el) {
+      el.classList.remove('is-touching');
+      el.classList.add('is-resetting');
+      el.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+    }
+
+    // Drag-and-Drop & Rank Actions
+    function handleCharDragStart(e, idx) {
+      draggedCharIndex = idx;
+      e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleCharDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over-card');
+    }
+
+    function handleCharDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over-card');
+    }
+
+    function handleCharDrop(e, targetIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over-card');
+      if (draggedCharIndex === null || draggedCharIndex === targetIdx) return;
+      moveCharRank(draggedCharIndex, targetIdx);
+      draggedCharIndex = null;
+    }
+
+    function moveCharRank(fromIdx, toIdx) {
+      if (fromIdx < 0 || toIdx < 0 || fromIdx >= characters3D.length || toIdx >= characters3D.length) return;
+      const [moved] = characters3D.splice(fromIdx, 1);
+      characters3D.splice(toIdx, 0, moved);
+      saveCharacters3D();
+      renderCharacters3D();
+      showToast(`Moved ${moved.name} to Rank #${toIdx + 1}`, moved.accentColor);
+    }
+
+    function crownCharacter(idx) {
+      moveCharRank(idx, 0);
+    }
+
+    function deleteCharacter(idx) {
+      const [removed] = characters3D.splice(idx, 1);
+      saveCharacters3D();
+      renderCharacters3D();
+      if (removed) showToast(`Removed ${removed.name} from My Fav Characters`, '#F43F5E');
+    }
+
+    // ==================== 3D ORBIT STAGE LOGIC ====================
+    function setOrbitPage(page) {
+      orbitPage = page;
+      orbitAngle = 0;
+      renderOrbitStage();
+    }
+
+    function renderOrbitStage() {
+      const ring = document.getElementById('orbit-ring');
+      const sliceBar = document.getElementById('orbit-slice-bar');
+      const PAGE_SIZE = 12;
+      const totalPages = Math.max(1, Math.ceil(characters3D.length / PAGE_SIZE));
+      if (orbitPage >= totalPages) orbitPage = totalPages - 1;
+
+      const startIdx = orbitPage * PAGE_SIZE;
+      const slice = characters3D.slice(startIdx, startIdx + PAGE_SIZE);
+
+      if (sliceBar) {
+        if (totalPages > 1) {
+          sliceBar.innerHTML = Array.from({ length: totalPages }, (_, p) => {
+            const from = p * PAGE_SIZE + 1;
+            const to = Math.min((p + 1) * PAGE_SIZE, characters3D.length);
+            return `
+              <button
+                onclick="setOrbitPage(${p})"
+                class="px-3 py-1 rounded-full text-[11px] font-semibold transition border ${
+                  orbitPage === p
+                    ? 'bg-amber-400 text-obsidian border-amber-300'
+                    : 'bg-white/[0.05] text-zinc-300 border-white/10 hover:bg-white/[0.12]'
+                }"
+              >Ranks #${from}–#${to}</button>
+            `;
+          }).join('');
+        } else {
+          sliceBar.innerHTML = '';
+        }
+      }
+
+      const count = Math.max(slice.length, 1);
+      const isMobile = window.innerWidth < 640;
+      const radius = isMobile
+        ? Math.max(195, Math.min(310, count * 34))
+        : Math.max(250, Math.min(440, count * 44));
+      const step = 360 / count;
+
+      ring.innerHTML = slice.map((char, i) => `
+        <div class="orbit-item" style="transform: rotateY(${i * step}deg) translateZ(${radius}px);">
+          ${build3DCharacterCardHtml(char, startIdx + i, { draggable: false, hideControls: true })}
+        </div>
+      `).join('');
+
+      updateOrbitTransform();
+    }
+
+    function updateOrbitTransform() {
+      const ring = document.getElementById('orbit-ring');
+      if (ring) {
+        const depth = window.innerWidth < 640 ? -240 : -180;
+        ring.style.transform = `translateZ(${depth}px) rotateY(${orbitAngle}deg)`;
+      }
+    }
+
+    function startOrbitLoop() {
+      stopOrbitLoop();
+      function tick() {
+        if (currentView === 'characters3d' && char3DMode === 'orbit') {
+          if (isAutoOrbit && !isDraggingOrbit) {
+            orbitAngle -= 0.22;
+            updateOrbitTransform();
+          }
+          orbitRafId = requestAnimationFrame(tick);
+        }
+      }
+      orbitRafId = requestAnimationFrame(tick);
+    }
+
+    function stopOrbitLoop() {
+      if (orbitRafId) {
+        cancelAnimationFrame(orbitRafId);
+        orbitRafId = null;
+      }
+    }
+
+    function toggleAutoOrbit() {
+      isAutoOrbit = !isAutoOrbit;
+      document.getElementById('auto-orbit-dot').className = `w-2 h-2 rounded-full ${isAutoOrbit ? 'bg-emerald-400' : 'bg-zinc-500'}`;
+      document.getElementById('auto-orbit-label').textContent = `Auto-Orbit: ${isAutoOrbit ? 'ON' : 'OFF'}`;
+    }
+
+    function stepOrbit(dir) {
+      const sliceLen = Math.min(12, Math.max(1, characters3D.length - orbitPage * 12));
+      const step = 360 / sliceLen;
+      orbitAngle -= dir * step;
+      updateOrbitTransform();
+    }
+
+    function bindOrbitDrag() {
+      const scene = document.getElementById('orbit-scene');
+      if (!scene) return;
+
+      const onDown = (clientX) => {
+        isDraggingOrbit = true;
+        orbitDragStartX = clientX;
+        orbitDragStartAngle = orbitAngle;
+      };
+      const onMove = (clientX) => {
+        if (!isDraggingOrbit) return;
+        const delta = clientX - orbitDragStartX;
+        orbitAngle = orbitDragStartAngle + delta * 0.35;
+        updateOrbitTransform();
+      };
+      const onUp = () => {
+        isDraggingOrbit = false;
+      };
+
+      scene.addEventListener('mousedown', (e) => onDown(e.clientX));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX));
+      window.addEventListener('mouseup', onUp);
+
+      scene.addEventListener('touchstart', (e) => onDown(e.touches[0].clientX), { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (isDraggingOrbit && e.touches[0]) onMove(e.touches[0].clientX);
+      }, { passive: true });
+      window.addEventListener('touchend', onUp);
+    }
+
+    // ==================== 3D CHARACTER INSPECTOR & FLIP MODAL ====================
+    function openCharInspector(charId) {
+      const idx = characters3D.findIndex(c => c.id === charId);
+      if (idx === -1) return;
+      activeInspectCharId = charId;
+      isInspectorFlipped = false;
+
+      const char = characters3D[idx];
+      const accent = char.accentColor || '#A78BFA';
+      const rank = idx + 1;
+      const modal = document.getElementById('char-inspector-modal');
+      const content = document.getElementById('char-inspector-content');
+
+      content.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
+          <!-- Flippable 3D Collectible Card -->
+          <div class="md:col-span-5 flex flex-col items-center gap-4">
+            <div class="perspective-stage w-full max-w-[260px] aspect-[2/3]">
+              <div id="inspector-flip-inner" onclick="toggleInspectorFlip()" class="flip-card-inner cursor-pointer">
+                <!-- FRONT FACE -->
+                <div
+                  onmousemove="tilt3DCard(event, this)"
+                  onmouseleave="reset3DCard(this)"
+                  ontouchmove="tilt3DCardTouch(event, this)"
+                  ontouchend="reset3DCard(this)"
+                  ontouchcancel="reset3DCard(this)"
+                  class="flip-face card-3d active-holo border shadow-2xl"
+                  style="border-color:${hexToRgba(accent, 0.65)}; box-shadow: 0 24px 50px -12px ${hexToRgba(accent, 0.5)};"
+                >
+                  <img src="${char.image}" alt="${escapeHtml(char.name)}" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-[#09090D] via-transparent to-transparent"></div>
+                  <div class="holo-glare"></div>
+                  <div class="absolute top-3 inset-x-3 flex justify-between items-center">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-display font-bold bg-amber-400 text-obsidian">#${rank}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-black/70 text-white border border-white/15">★ ${Number(char.score).toFixed(1)}</span>
+                  </div>
+                  <div class="absolute bottom-4 inset-x-4">
+                    <span class="text-[10px] font-bold uppercase tracking-widest" style="color:${accent}">${escapeHtml(char.badge || 'Fav')}</span>
+                    <h3 class="font-display font-bold text-xl text-white leading-tight">${escapeHtml(char.name)}</h3>
+                    <p class="text-xs text-zinc-300">${escapeHtml(char.anime)}</p>
+                  </div>
+                </div>
+
+                <!-- BACK FACE (Stats & Lore) -->
+                <div
+                  class="flip-face flip-face-back p-6 flex flex-col justify-between border"
+                  style="background: linear-gradient(155deg, ${hexToRgba(accent, 0.28)}, #0E0E16 65%); border-color:${hexToRgba(accent, 0.55)};"
+                >
+                  <div class="space-y-2">
+                    <span class="text-[10px] font-bold uppercase tracking-[0.22em]" style="color:${accent}">KOMA Collector Card</span>
+                    <h3 class="font-display font-bold text-2xl text-white">${escapeHtml(char.name)}</h3>
+                    ${char.native ? `<p class="text-xs text-zinc-400">${escapeHtml(char.native)}</p>` : ''}
+                  </div>
+
+                  <div class="space-y-3 py-4 border-y border-white/10">
+                    <div class="flex justify-between text-xs">
+                      <span class="text-zinc-400">Your Rank</span>
+                      <span class="font-display font-bold text-amber-300">#${rank} of ${characters3D.length}</span>
+                    </div>
+                    <div class="flex justify-between text-xs">
+                      <span class="text-zinc-400">Series</span>
+                      <span class="font-semibold text-white text-right truncate max-w-[140px]">${escapeHtml(char.anime)}</span>
+                    </div>
+                    <div class="flex justify-between text-xs">
+                      <span class="text-zinc-400">AniList Favs</span>
+                      <span class="font-semibold text-zinc-200">${Number(char.favorites || 0).toLocaleString()}</span>
+                    </div>
+                  </div>
+
+                  <p class="text-xs text-zinc-200 italic leading-relaxed">“${escapeHtml(char.note || 'No note yet.')}”</p>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="toggleInspectorFlip()" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/[0.08] hover:bg-white/[0.16] text-white transition">
+              ↻ Flip 3D Card
+            </button>
+          </div>
+
+          <!-- Right Controls Panel -->
+          <div class="md:col-span-7 space-y-5">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/10" style="color:${accent}">Rank #${rank}</span>
+                <span class="text-xs text-zinc-400">${escapeHtml(char.anime)}</span>
+              </div>
+              <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">${escapeHtml(char.name)}</h2>
+            </div>
+
+            <!-- Score Slider -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs">
+                <span class="text-zinc-400 font-medium">Personal Rating</span>
+                <span id="inspector-score-val" class="font-display font-bold text-base" style="color:${accent}">${Number(char.score).toFixed(1)} / 10</span>
+              </div>
+              <input
+                type="range" min="1" max="10" step="0.1" value="${char.score}"
+                style="--accent:${accent}"
+                oninput="updateCharField(${char.id}, 'score', Number(this.value)); document.getElementById('inspector-score-val').textContent = Number(this.value).toFixed(1) + ' / 10';"
+                class="w-full"
+              />
+            </div>
+
+            <!-- Aesthetic Badge Selector -->
+            <div class="space-y-2">
+              <span class="text-xs text-zinc-400 font-medium">Aesthetic Badge</span>
+              <div class="flex flex-wrap gap-2">
+                ${CHAR_BADGES.map(b => `
+                  <button
+                    onclick="updateCharField(${char.id}, 'badge', '${b}'); openCharInspector(${char.id});"
+                    class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
+                      char.badge === b
+                        ? 'text-obsidian border-transparent font-bold'
+                        : 'bg-white/[0.05] text-zinc-300 border-white/10 hover:bg-white/10'
+                    }"
+                    style="${char.badge === b ? `background:${accent}` : ''}"
+                  >${b}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Personal Note -->
+            <div class="space-y-2">
+              <label class="text-xs text-zinc-400 font-medium">Personal Scrapbook Note</label>
+              <textarea
+                rows="3"
+                onchange="updateCharField(${char.id}, 'note', this.value)"
+                class="w-full bg-white/[0.05] border border-white/10 rounded-2xl p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+                placeholder="Write why this character is iconic..."
+              >${escapeHtml(char.note || '')}</textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+              ${idx > 0 ? `
+                <button onclick="crownCharacter(${idx}); openCharInspector(${char.id});" class="px-4 py-2 rounded-full text-xs font-bold bg-gradient-to-r from-amber-300 to-yellow-500 text-obsidian hover:brightness-110 transition">
+                  👑 Crown as #1
+                </button>
+              ` : `<span class="text-xs font-semibold text-amber-300">👑 Currently your #1 Fav!</span>`}
+
+              <button onclick="deleteCharacter(${idx}); closeCharInspector();" class="px-4 py-2 rounded-full text-xs font-semibold bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white transition">
+                Remove Character
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function toggleInspectorFlip() {
+      isInspectorFlipped = !isInspectorFlipped;
+      const el = document.getElementById('inspector-flip-inner');
+      if (el) el.classList.toggle('is-flipped', isInspectorFlipped);
+    }
+
+    function updateCharField(charId, field, value) {
+      const char = characters3D.find(c => c.id === charId);
+      if (!char) return;
+      char[field] = value;
+      saveCharacters3D();
+      if (currentView === 'characters3d') renderCharacters3D();
+    }
+
+    function closeCharInspector() {
+      const modal = document.getElementById('char-inspector-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeInspectCharId = null;
+    }
+
+    // =========================================================================
+    // 7. DYNAMIC COLOR-SHIFTING SHOW DETAIL MODAL (+ HYPE GRAPH & PINBOARD)
+    // =========================================================================
+    function openDetailModal(animeId) {
+      const anime = library.find(a => a.id === animeId);
+      if (!anime) return;
+      activeDetailId = animeId;
+
+      const accent = anime.accentColor || '#8B5CF6';
+      const modal = document.getElementById('detail-modal');
+      const glow = document.getElementById('detail-ambient-glow');
+      const content = document.getElementById('detail-modal-content');
+
+      glow.style.background = `radial-gradient(ellipse at 50% 0%, ${hexToRgba(accent, 0.55)} 0%, transparent 72%)`;
+
+      const epTotal = anime.episodes || '?';
+      const pct = anime.episodes ? Math.min(100, Math.round((anime.progress / anime.episodes) * 100)) : 50;
+
+      content.innerHTML = `
+        <!-- Hero Banner -->
+        <div class="relative h-56 sm:h-64 w-full overflow-hidden">
+          <img
+            src="${anime.bannerUrl || anime.coverUrl}"
+            alt="${escapeHtml(anime.title)}"
+            class="w-full h-full object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/60 to-transparent"></div>
+        </div>
+
+        <div class="px-5 sm:px-8 pb-10 -mt-24 relative z-10 space-y-8">
+          <!-- Header Row -->
+          <div class="flex flex-col sm:flex-row gap-5 items-start sm:items-end">
+            <img
+              src="${anime.coverUrl}"
+              alt="${escapeHtml(anime.title)}"
+              class="w-28 sm:w-36 aspect-[2/3] rounded-2xl object-cover border-2 shadow-2xl shrink-0"
+              style="border-color:${hexToRgba(accent, 0.7)}; box-shadow: 0 20px 45px -12px ${hexToRgba(accent, 0.6)};"
+            />
+            <div class="space-y-2.5 flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest text-obsidian" style="background:${accent}">
+                  ${escapeHtml(anime.studio || 'Anime')}
+                </span>
+                ${(anime.genres || []).slice(0, 3).map(g => `
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.08] text-zinc-200">${escapeHtml(g)}</span>
+                `).join('')}
+              </div>
+              <h2 class="font-display font-bold text-2xl sm:text-4xl text-white leading-tight">${escapeHtml(anime.title)}</h2>
+            </div>
+          </div>
+
+          <!-- Tracking Controls Bar -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Status -->
+            <div class="glass rounded-2xl p-4 space-y-2">
+              <label class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Watch Status</label>
+              <select
+                onchange="updateAnimeField(${anime.id}, 'status', this.value)"
+                class="w-full bg-white/[0.06] border border-white/10 rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none"
+              >
+                ${['WATCHING', 'COMPLETED', 'PAUSED', 'PLANNING', 'DROPPED'].map(st => `
+                  <option value="${st}" class="bg-obsidian" ${anime.status === st ? 'selected' : ''}>${st}</option>
+                `).join('')}
+              </select>
+            </div>
+
+            <!-- Episode Progress -->
+            <div class="glass rounded-2xl p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Episodes</span>
+                <span class="text-xs font-display font-bold" style="color:${accent}">${anime.progress} / ${epTotal}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="stepAnimeEpisode(${anime.id}, -1)" class="w-8 h-8 rounded-xl bg-white/[0.08] hover:bg-white/20 text-white font-bold transition">-</button>
+                <div class="flex-1 h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${accent};"></div>
+                </div>
+                <button onclick="stepAnimeEpisode(${anime.id}, 1)" class="px-3 h-8 rounded-xl text-xs font-bold text-obsidian transition" style="background:${accent}">+1</button>
+              </div>
+            </div>
+
+            <!-- Rating Slider -->
+            <div class="glass rounded-2xl p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Your Score</span>
+                <span id="detail-score-display" class="text-sm font-display font-bold" style="color:${accent}">★ ${Number(anime.score || 0).toFixed(1)}</span>
+              </div>
+              <input
+                type="range" min="1" max="10" step="0.1" value="${anime.score || 8}"
+                style="--accent:${accent}"
+                oninput="updateAnimeField(${anime.id}, 'score', Number(this.value)); document.getElementById('detail-score-display').textContent = '★ ' + Number(this.value).toFixed(1);"
+                class="w-full"
+              />
+            </div>
+          </div>
+
+          <!-- Vibe Boards Toggles -->
+          <div class="space-y-2.5">
+            <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400">Vibe Moodboards</span>
+            <div class="flex flex-wrap gap-2">
+              ${VIBE_BOARDS.map(b => {
+                const active = (anime.boards || []).includes(b.id);
+                return `
+                  <button
+                    onclick="toggleAnimeBoard(${anime.id}, '${b.id.replace(/'/g, "\\'")}')"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition border ${
+                      active ? 'text-obsidian border-transparent font-bold' : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:bg-white/10'
+                    }"
+                    style="${active ? `background:${accent}` : ''}"
+                  >${active ? '✓ ' : '+ '}${escapeHtml(b.name)}</button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- INTERACTIVE HYPE GRAPH -->
+          <div class="glass rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-lg text-white">Hype Graph</h3>
+                <p class="text-xs text-zinc-400">Plot peak episodes & story arcs across the series</p>
+              </div>
+              <span id="hype-hover-readout" class="text-xs font-semibold px-3 py-1 rounded-full bg-white/[0.06] text-zinc-200">
+                Hover a point to inspect arc
+              </span>
+            </div>
+
+            <div class="w-full overflow-x-auto">
+              ${buildHypeGraphSvg(anime)}
+            </div>
+
+            <!-- Add New Hype Point Form -->
+            <form onsubmit="addHypePoint(event, ${anime.id})" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2">
+              <input name="ep" type="number" min="1" required placeholder="Ep #" class="sm:col-span-2 bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none" />
+              <input name="label" type="text" required placeholder="Arc or moment (e.g. Peak Fight)" class="sm:col-span-5 bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none" />
+              <input name="rating" type="number" min="1" max="10" step="0.1" required placeholder="Score (1–10)" class="sm:col-span-3 bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none" />
+              <button type="submit" class="sm:col-span-2 rounded-xl px-3 py-2 text-xs font-bold text-obsidian transition hover:brightness-110" style="background:${accent}">
+                + Plot
+              </button>
+            </form>
+          </div>
+
+          <!-- SCRAPBOOK PINBOARD -->
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-lg text-white">Scrapbook Pins</h3>
+              <span class="text-xs text-zinc-400">${(anime.pins || []).length} pinned memories</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              ${(anime.pins || []).map((pin, pIdx) => `
+                <div class="glass rounded-2xl p-4 space-y-2 border relative group" style="border-color:${hexToRgba(accent, 0.25)};">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wider" style="color:${accent}">${escapeHtml(pin.meta || 'Memory')}</span>
+                    <button onclick="deletePin(${anime.id}, ${pIdx})" class="touch-reveal text-xs sm:text-[10px] text-zinc-400 hover:text-rose-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 p-1 transition">✕</button>
+                  </div>
+                  <p class="text-sm text-zinc-100 leading-relaxed">${escapeHtml(pin.text)}</p>
+                </div>
+              `).join('') || `<p class="text-xs text-zinc-500 col-span-full">No pins yet. Add an iconic quote or episode note below!</p>`}
+            </div>
+
+            <form onsubmit="addScrapbookPin(event, ${anime.id})" class="flex flex-col sm:flex-row gap-2.5">
+              <input name="text" type="text" required placeholder="Pin a favorite quote or moment..." class="flex-1 bg-white/[0.05] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none" />
+              <input name="meta" type="text" placeholder="Tag (e.g. Ep 17)" class="sm:w-36 bg-white/[0.05] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold text-obsidian transition hover:brightness-110" style="background:${accent}">+ Pin</button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function buildHypeGraphSvg(anime) {
+      const accent = anime.accentColor || '#8B5CF6';
+      const points = [...(anime.hypePoints || [])].sort((a, b) => a.ep - b.ep);
+      if (points.length === 0) {
+        return `<p class="text-xs text-zinc-500 py-6 text-center">No arc points plotted yet. Add your first episode rating below!</p>`;
+      }
+
+      const w = 640;
+      const h = 190;
+      const padX = 36;
+      const padY = 24;
+      const plotW = w - padX * 2;
+      const plotH = h - padY * 2;
+
+      const coords = points.map((p, i) => {
+        const x = points.length === 1 ? w / 2 : padX + (i / (points.length - 1)) * plotW;
+        const clamped = Math.max(1, Math.min(10, Number(p.rating) || 5));
+        const y = padY + plotH - ((clamped - 1) / 9) * plotH;
+        return { ...p, x, y };
+      });
+
+      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${h - padY} L ${coords[0].x.toFixed(1)} ${h - padY} Z`;
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[420px] h-44 overflow-visible">
+          <defs>
+            <linearGradient id="hypeAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${accent}" stop-opacity="0.42" />
+              <stop offset="100%" stop-color="${accent}" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+
+          <!-- Horizontal Reference Lines -->
+          ${[10, 7.5, 5].map(val => {
+            const y = padY + plotH - ((val - 1) / 9) * plotH;
+            return `
+              <line x1="${padX}" y1="${y}" x2="${w - padX}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4" />
+              <text x="6" y="${y + 4}" fill="rgba(255,255,255,0.35)" font-size="10">${val}</text>
+            `;
+          }).join('')}
+
+          ${coords.length > 1 ? `<path d="${areaPath}" fill="url(#hypeAreaGrad)" />` : ''}
+          ${coords.length > 1 ? `<path d="${linePath}" fill="none" stroke="${accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+
+          ${coords.map((c, idx) => `
+            <g
+              class="cursor-pointer"
+              onmouseenter="showHypeReadout(${anime.id}, ${idx})"
+            >
+              <circle cx="${c.x}" cy="${c.y}" r="12" fill="transparent" />
+              <circle cx="${c.x}" cy="${c.y}" r="5.5" fill="#0B0B0F" stroke="${accent}" stroke-width="3" />
+              <text x="${c.x}" y="${h - 4}" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="10">Ep ${c.ep}</text>
+            </g>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    function showHypeReadout(animeId, sortedIdx) {
+      const anime = library.find(a => a.id === animeId);
+      if (!anime) return;
+      const sorted = [...(anime.hypePoints || [])].sort((a, b) => a.ep - b.ep);
+      const pt = sorted[sortedIdx];
+      const el = document.getElementById('hype-hover-readout');
+      if (pt && el) {
+        el.textContent = `Ep ${pt.ep} — ${pt.label} (★ ${Number(pt.rating).toFixed(1)})`;
+      }
+    }
+
+    function addHypePoint(e, animeId) {
+      e.preventDefault();
+      const anime = library.find(a => a.id === animeId);
+      if (!anime) return;
+      const fd = new FormData(e.target);
+      const ep = Number(fd.get('ep'));
+      const label = String(fd.get('label')).trim();
+      const rating = Math.max(1, Math.min(10, Number(fd.get('rating'))));
+
+      anime.hypePoints = anime.hypePoints || [];
+      anime.hypePoints.push({ ep, label, rating });
+      saveLibrary();
+      openDetailModal(animeId);
+      showToast(`Plotted Ep ${ep} (${rating}/10) on Hype Graph`, anime.accentColor);
+    }
+
+    function addScrapbookPin(e, animeId) {
+      e.preventDefault();
+      const anime = library.find(a => a.id === animeId);
+      if (!anime) return;
+      const fd = new FormData(e.target);
+      const text = String(fd.get('text')).trim();
+      const meta = String(fd.get('meta')).trim() || 'Pinned Note';
+
+      anime.pins = anime.pins || [];
+      anime.pins.unshift({ text, meta });
+      saveLibrary();
+      renderMasonry();
+      openDetailModal(animeId);
+      showToast('Pinned memory to Scrapbook!', anime.accentColor);
+    }
+
+    function deletePin(animeId, pinIdx) {
+      const anime = library.find(a => a.id === animeId);
+      if (!anime || !anime.pins) return;
+      anime.pins.splice(pinIdx, 1);
+      saveLibrary();
+      renderMasonry();
+      openDetailModal(animeId);
+    }
+
+    function updateAnimeField(animeId, field, value) {
+      const anime = library.find(a => a.id === animeId);
+      if (!anime) return;
+      anime[field] = value;
+      saveLibrary();
+      renderMasonry();
+    }
+
+    function toggleAnimeBoard(animeId, boardId) {
+      const anime = library.find(a => a.id === animeId);
+      if (!anime) return;
+      anime.boards = anime.boards || [];
+      if (anime.boards.includes(boardId)) {
+        anime.boards = anime.boards.filter(b => b !== boardId);
+      } else {
+        anime.boards.push(boardId);
+      }
+      saveLibrary();
+      openDetailModal(animeId);
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeDetailId = null;
+    }
+
+    // =========================================================================
+    // 8. LIVE ANILIST SEARCH & ADD MODAL (ANIME, UNLIMITED CHARACTERS, CUSTOM)
+    // =========================================================================
+    function openSearchModal(initialMode = 'anime') {
+      const modal = document.getElementById('search-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setSearchMode(initialMode);
+      if (initialMode !== 'custom') {
+        const input = document.getElementById('anilist-search-input');
+        input.value = '';
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function closeSearchModal() {
+      const modal = document.getElementById('search-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setSearchMode(mode) {
+      searchMode = mode;
+      const isAnime = mode === 'anime';
+      const isChar = mode === 'character';
+      const isCustom = mode === 'custom';
+
+      document.getElementById('search-tab-anime').className = isAnime
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white text-obsidian'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition text-zinc-400 hover:text-white';
+      document.getElementById('search-tab-character').className = isChar
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-amber-400 text-obsidian'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition text-zinc-400 hover:text-white';
+      document.getElementById('search-tab-custom').className = isCustom
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-gradient-to-r from-fuchsia-400 to-amber-300 text-obsidian'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition text-zinc-400 hover:text-white';
+
+      document.getElementById('search-input-bar').classList.toggle('hidden', isCustom);
+      document.getElementById('search-results').classList.toggle('hidden', isCustom);
+      document.getElementById('custom-char-form').classList.toggle('hidden', !isCustom);
+
+      if (!isCustom) {
+        const input = document.getElementById('anilist-search-input');
+        input.placeholder = isAnime
+          ? 'Search any anime on AniList (e.g. Berserk, Violet Evergarden)...'
+          : 'Search any character on AniList — add as many as you want!';
+        document.getElementById('search-results').innerHTML =
+          `<p class="text-center text-xs text-zinc-500 py-8">Type to search ${isAnime ? 'anime' : 'characters'} live from AniList GraphQL API...</p>`;
+      }
+    }
+
+    async function runAniListSearch(term) {
+      const resultsEl = document.getElementById('search-results');
+      if (!term.trim()) {
+        resultsEl.innerHTML = `<p class="text-center text-xs text-zinc-500 py-8">Type to search ${searchMode === 'anime' ? 'anime' : 'characters'} live from AniList GraphQL API...</p>`;
+        return;
+      }
+
+      resultsEl.innerHTML = `<p class="text-center text-xs text-zinc-400 py-8">Searching AniList...</p>`;
+
+      try {
+        if (searchMode === 'anime') {
+          const query = `
+            query SearchAnime($search: String) {
+              Page(page: 1, perPage: 10) {
+                media(search: $search, type: ANIME, sort: POPULARITY_DESC) {
+                  id
+                  title { english romaji }
+                  coverImage { extraLarge color }
+                  bannerImage
+                  episodes
+                  genres
+                  studios(isMain: true) { nodes { name } }
+                }
+              }
+            }
+          `;
+          const data = await queryAniList(query, { search: term });
+          const list = data.Page?.media || [];
+          window.__lastAnimeSearchResults = list;
+
+          if (list.length === 0) {
+            resultsEl.innerHTML = `<p class="text-center text-xs text-zinc-500 py-8">No anime found for “${escapeHtml(term)}”.</p>`;
+            return;
+          }
+
+          resultsEl.innerHTML = list.map((m, idx) => {
+            const title = m.title.english || m.title.romaji;
+            const exists = library.some(a => a.id === m.id);
+            return `
+              <div class="flex items-center gap-3.5 p-2.5 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.06] transition">
+                <img src="${m.coverImage?.extraLarge}" alt="${escapeHtml(title)}" class="w-12 h-16 rounded-xl object-cover shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <h4 class="font-display font-bold text-sm text-white truncate">${escapeHtml(title)}</h4>
+                  <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(m.studios?.nodes?.[0]?.name || 'Anime')} • ${m.episodes || '?'} eps</p>
+                </div>
+                ${exists
+                  ? `<span class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">✓ In Library</span>`
+                  : `<button id="add-anime-btn-${idx}" onclick="addSearchedAnime(${idx})" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-obsidian hover:bg-zinc-200 transition shrink-0">+ Add</button>`
+                }
+              </div>
+            `;
+          }).join('');
+        } else {
+          const query = `
+            query SearchCharacters($search: String) {
+              Page(page: 1, perPage: 15) {
+                characters(search: $search, sort: FAVOURITES_DESC) {
+                  id
+                  name { full native }
+                  image { large }
+                  favourites
+                  media(perPage: 1, sort: POPULARITY_DESC) {
+                    nodes {
+                      title { english romaji }
+                      coverImage { color }
+                    }
+                  }
+                }
+              }
+            }
+          `;
+          const data = await queryAniList(query, { search: term });
+          const list = data.Page?.characters || [];
+          window.__lastCharSearchResults = list;
+
+          if (list.length === 0) {
+            resultsEl.innerHTML = `<p class="text-center text-xs text-zinc-500 py-8">No characters found for “${escapeHtml(term)}”.</p>`;
+            return;
+          }
+
+          resultsEl.innerHTML = list.map((c, idx) => {
+            const exists = characters3D.some(x => x.id === c.id);
+            const mediaTitle = c.media?.nodes?.[0]?.title?.english || c.media?.nodes?.[0]?.title?.romaji || 'Anime';
+            return `
+              <div class="flex items-center gap-3.5 p-2.5 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.06] transition">
+                <img src="${c.image?.large}" alt="${escapeHtml(c.name.full)}" class="w-12 h-16 rounded-xl object-cover shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <h4 class="font-display font-bold text-sm text-white truncate">${escapeHtml(c.name.full)}</h4>
+                  <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(mediaTitle)} • ♥ ${Number(c.favourites || 0).toLocaleString()}</p>
+                </div>
+                ${exists
+                  ? `<span class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">✓ Added</span>`
+                  : `<button id="add-char-btn-${idx}" onclick="addSearchedCharacter(${idx})" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-obsidian hover:bg-amber-300 transition shrink-0">+ Add</button>`
+                }
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        resultsEl.innerHTML = `<p class="text-center text-xs text-rose-400 py-8">Could not reach AniList right now. Try again in a moment or use "+ Custom Card".</p>`;
+      }
+    }
+
+    function addSearchedAnime(idx) {
+      const m = window.__lastAnimeSearchResults?.[idx];
+      if (!m || library.some(a => a.id === m.id)) return;
+      const newAnime = {
+        id: m.id,
+        title: m.title.english || m.title.romaji,
+        studio: m.studios?.nodes?.[0]?.name || 'Anime',
+        status: 'WATCHING',
+        progress: 1,
+        episodes: m.episodes || 12,
+        score: 8.5,
+        accentColor: m.coverImage?.color || '#8B5CF6',
+        cardLayout: library.length % 3 === 0 ? 'wide' : 'tall',
+        coverUrl: m.coverImage?.extraLarge,
+        bannerUrl: m.bannerImage || m.coverImage?.extraLarge,
+        genres: m.genres || [],
+        boards: ['Peak Animation'],
+        hypePoints: [{ ep: 1, label: 'First Impression', rating: 8.5 }],
+        pins: []
+      };
+
+      library.unshift(newAnime);
+      saveLibrary();
+      renderAll();
+
+      const btn = document.getElementById(`add-anime-btn-${idx}`);
+      if (btn) {
+        btn.outerHTML = `<span class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">✓ In Library</span>`;
+      }
+      showToast(`Added ${newAnime.title} to your Scrapbook!`, newAnime.accentColor);
+    }
+
+    function addSearchedCharacter(idx) {
+      const c = window.__lastCharSearchResults?.[idx];
+      if (!c || characters3D.some(x => x.id === c.id)) return;
+      const mediaNode = c.media?.nodes?.[0];
+      const newChar = {
+        id: c.id,
+        name: c.name.full,
+        native: c.name.native || '',
+        image: c.image?.large,
+        favorites: c.favourites || 0,
+        anime: mediaNode?.title?.english || mediaNode?.title?.romaji || 'Anime',
+        accentColor: mediaNode?.coverImage?.color || '#A78BFA',
+        badge: 'Pure Aura',
+        score: 9.2,
+        note: 'Added to My Fav Characters.'
+      };
+
+      characters3D.push(newChar);
+      saveCharacters3D();
+      updateHeaderCounts();
+      if (currentView === 'characters3d') renderCharacters3D();
+
+      // Keep modal open so user can rapidly add as many characters as they want
+      const btn = document.getElementById(`add-char-btn-${idx}`);
+      if (btn) {
+        btn.outerHTML = `<span class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">✓ Added (#${characters3D.length})</span>`;
+      }
+      showToast(`Added ${newChar.name} (#${characters3D.length}) — keep adding!`, newChar.accentColor);
+    }
+
+    function addCustomCharacter(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const name = String(fd.get('name')).trim();
+      const anime = String(fd.get('anime')).trim();
+      const accentColor = String(fd.get('accentColor') || '#F43F5E');
+      const rawImg = String(fd.get('image') || '').trim();
+      const note = String(fd.get('note') || '').trim() || 'Custom favorite character.';
+
+      const newChar = {
+        id: Date.now(),
+        name,
+        native: '',
+        anime,
+        accentColor,
+        favorites: 1,
+        badge: 'GOAT',
+        score: 9.5,
+        note,
+        image: rawImg || `https://placehold.co/400x600/151520/${accentColor.replace('#', '')}?text=${encodeURIComponent(name)}`
+      };
+
+      characters3D.push(newChar);
+      saveCharacters3D();
+      e.target.reset();
+      closeSearchModal();
+      switchView('characters3d');
+      showToast(`Created ${newChar.name} (#${characters3D.length}) in My Fav Characters!`, accentColor);
+    }
+
+    // =========================================================================
+    // 9. BENTO TASTE CARD MODAL
+    // =========================================================================
+    function openTasteModal() {
+      const modal = document.getElementById('taste-modal');
+      const content = document.getElementById('taste-modal-content');
+
+      const totalEps = library.reduce((sum, a) => sum + (a.progress || 0), 0);
+      const totalHours = Math.round((totalEps * 24) / 60);
+      const avgScore = library.length
+        ? (library.reduce((s, a) => s + (a.score || 0), 0) / library.length).toFixed(2)
+        : '0.0';
+
+      // Count studios & genres
+      const studioCounts = {};
+      const genreCounts = {};
+      library.forEach(a => {
+        if (a.studio) studioCounts[a.studio] = (studioCounts[a.studio] || 0) + 1;
+        (a.genres || []).forEach(g => { genreCounts[g] = (genreCounts[g] || 0) + 1; });
+      });
+
+      const topStudio = Object.entries(studioCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'MADHOUSE';
+      const topGenres = Object.entries(genreCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const palette = library.slice(0, 8).map(a => a.accentColor || '#8B5CF6');
+      const topChar = characters3D[0];
+
+      content.innerHTML = `
+        <div class="space-y-6">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.22em] bg-white/[0.08] text-zinc-300">KOMA Bento Profile</span>
+            <h2 class="font-display font-bold text-3xl text-white mt-2">Your Anime Taste Card</h2>
+          </div>
+
+          <!-- Top Metrics Bento Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div class="glass rounded-2xl p-4">
+              <span class="text-[10px] uppercase tracking-widest text-zinc-400">Hours Watched</span>
+              <p class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">${totalHours}h</p>
+            </div>
+            <div class="glass rounded-2xl p-4">
+              <span class="text-[10px] uppercase tracking-widest text-zinc-400">Episodes</span>
+              <p class="font-display font-bold text-2xl sm:text-3xl text-emerald-300 mt-1">${totalEps}</p>
+            </div>
+            <div class="glass rounded-2xl p-4">
+              <span class="text-[10px] uppercase tracking-widest text-zinc-400">Mean Score</span>
+              <p class="font-display font-bold text-2xl sm:text-3xl text-amber-300 mt-1">★ ${avgScore}</p>
+            </div>
+            <div class="glass rounded-2xl p-4">
+              <span class="text-[10px] uppercase tracking-widest text-zinc-400">Fav Studio</span>
+              <p class="font-display font-bold text-lg sm:text-xl text-violet-300 mt-2 truncate">${escapeHtml(topStudio)}</p>
+            </div>
+          </div>
+
+          <!-- #1 Ranked Fav Character Spotlight -->
+          ${topChar ? `
+            <div class="glass rounded-2xl p-4 sm:p-5 flex items-center gap-4 border" style="border-color:${hexToRgba(topChar.accentColor, 0.4)}; background: linear-gradient(120deg, ${hexToRgba(topChar.accentColor, 0.14)}, rgba(19,19,26,0.7));">
+              <img src="${topChar.image}" alt="${escapeHtml(topChar.name)}" class="w-16 h-24 rounded-xl object-cover shrink-0 border border-amber-300/60 shadow-lg" />
+              <div class="min-w-0 flex-1">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-obsidian">👑 #1 Fav Character</span>
+                <h3 class="font-display font-bold text-xl text-white mt-1 truncate">${escapeHtml(topChar.name)}</h3>
+                <p class="text-xs text-zinc-300 truncate">${escapeHtml(topChar.anime)} • ${escapeHtml(topChar.badge || 'GOAT')}</p>
+              </div>
+              <button onclick="closeTasteModal(); switchView('characters3d');" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition shrink-0">
+                My Favs &rarr;
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- Color Palette of Your Taste -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-widest text-zinc-300">Color Palette of Your Taste</span>
+              <span class="text-[11px] text-zinc-500">Extracted from your library</span>
+            </div>
+            <div class="h-10 rounded-xl overflow-hidden flex shadow-inner">
+              ${palette.map(hex => `<div class="flex-1 h-full" style="background:${hex}" title="${hex}"></div>`).join('')}
+            </div>
+          </div>
+
+          <!-- Top Genres -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <span class="text-xs font-bold uppercase tracking-widest text-zinc-300">Top Genres</span>
+            <div class="flex flex-wrap gap-2">
+              ${topGenres.map(([g, count]) => `
+                <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/[0.07] border border-white/10 text-white">
+                  ${escapeHtml(g)} <span class="text-zinc-400 ml-1">${count}</span>
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Cloud Sync & Backup Card -->
+          <div class="glass rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-sky-400/20">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full ${cloudSyncState === 'synced' ? 'bg-sky-400' : 'bg-amber-400'}"></span>
+                <span class="text-xs font-bold uppercase tracking-widest text-sky-300">
+                  ${cloudSyncState === 'synced' ? 'Cloud Sync Active' : 'Cloud Sync Status'}
+                </span>
+              </div>
+              <p class="text-[11px] text-zinc-400">Your shows, Hype Graphs, pins & Fav Characters auto-save in real time.</p>
+              ${cloudUserId ? `
+                <p class="text-[10px] font-mono text-zinc-500 break-all pt-0.5">Sync ID: ${escapeHtml(cloudUserId)}</p>
+              ` : ''}
+            </div>
+            ${cloudUserId ? `
+              <button onclick="copySyncId()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-sky-400/15 hover:bg-sky-400 text-sky-300 hover:text-obsidian border border-sky-400/30 transition shrink-0">
+                Copy Sync ID
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTasteModal() {
+      const modal = document.getElementById('taste-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 10. UTILITIES, TOASTS & BOOTSTRAP
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function hexToRgba(hex, alpha = 1) {
+      const clean = String(hex || '#8B5CF6').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      if (Number.isNaN(num)) return `rgba(139, 92, 246, ${alpha})`;
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function showToast(message, accentColor = '#34D399') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const id = `toast-${Date.now()}`;
+      container.innerHTML = `
+        <div id="${id}" class="animate-toast glass-strong px-4 py-2.5 rounded-full text-xs font-semibold text-white flex items-center gap-2.5 shadow-2xl border" style="border-color:${hexToRgba(accentColor, 0.5)};">
+          <span class="w-2 h-2 rounded-full shrink-0" style="background:${accentColor}; box-shadow: 0 0 10px ${accentColor};"></span>
+          <span>${escapeHtml(message)}</span>
+        </div>
+      `;
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+      }, 2800);
+    }
+
+    function updateHeaderCounts() {
+      const animeEl = document.getElementById('header-anime-count');
+      const charEl = document.getElementById('header-char-count');
+      if (animeEl) animeEl.textContent = library.length;
+      if (charEl) charEl.textContent = characters3D.length;
+    }
+
+    function renderAll() {
+      renderRadar();
+      renderFilterBar();
+      renderMasonry();
+      updateHeaderCounts();
+    }
+
+    function initApp() {
+      loadState();
+      renderAll();
+      startCountdownTick();
+      bindOrbitDrag();
+
+      // Debounced AniList search input
+      const searchInput = document.getElementById('anilist-search-input');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          clearTimeout(searchDebounceTimer);
+          const val = e.target.value;
+          searchDebounceTimer = setTimeout(() => runAniListSearch(val), 350);
+        });
+      }
+
+      // Connect real-time Cloud Sync, then hydrate live art & countdowns from AniList
+      if (window.KomaCloud && typeof window.KomaCloud.init === 'function') {
+        window.KomaCloud.init({
+          getDefaultLibrary: () => library,
+          getDefaultCharacters: () => characters3D,
+          onLibraryUpdate: (cloudLib) => {
+            library = cloudLib;
+            writeLocal(LOCAL_LIB_KEY, library);
+            renderAll();
+            if (currentView === 'moodboards') renderMoodboards();
+            if (activeDetailId) openDetailModal(activeDetailId);
+          },
+          onCharactersUpdate: (cloudChars) => {
+            characters3D = cloudChars;
+            writeLocal(LOCAL_CHARS_KEY, characters3D);
+            updateHeaderCounts();
+            if (currentView === 'characters3d') renderCharacters3D();
+          },
+          onStatusChange: updateCloudStatusUI,
+          onReady: (uid) => {
+            if (uid) cloudUserId = uid;
+            hydrateFromAniList();
+          }
+        });
+      } else {
+        hydrateFromAniList();
+      }
+    }
+
+    // Close modals on Escape key & Cmd/Ctrl+K quick search
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearchModal(currentView === 'characters3d' ? 'character' : 'anime');
+        return;
+      }
+      if (e.key === 'Escape') {
+        closeDetailModal();
+        closeSearchModal();
+        closeTasteModal();
+        closeCharInspector();
+      }
+    });
+
+    ['detail-modal', 'search-modal', 'taste-modal', 'char-inspector-modal'].forEach(id => {
+      const modalEl = document.getElementById(id);
+      if (modalEl) {
+        modalEl.addEventListener('click', (e) => {
+          if (e.target.id === id) {
+            if (id === 'detail-modal') closeDetailModal();
+            if (id === 'search-modal') closeSearchModal();
+            if (id === 'taste-modal') closeTasteModal();
+            if (id === 'char-inspector-modal') closeCharInspector();
+          }
+        });
+      }
+    });
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
