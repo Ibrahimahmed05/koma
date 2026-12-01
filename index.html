@@ -357,7 +357,7 @@
       <!-- Right Actions -->
       <div class="flex items-center gap-2.5">
         <!-- Cloud Sync Status Pill -->
-        <button onclick="openTasteModal()" id="cloud-status-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-xs text-zinc-300 transition" title="Real-time Cloud Sync Status">
+        <button onclick="handleCloudPillClick()" id="cloud-status-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-xs text-zinc-300 transition" title="Real-time Cloud Sync Status">
           <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="cloud-status-text" class="hidden xs:inline sm:inline">Connecting...</span>
         </button>
@@ -676,186 +676,145 @@
   <!-- ==================== CLOUD SYNC MODULE ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
-    // STANDALONE HOSTING CONFIG (Netlify / Vercel / GitHub Pages)
-    // Replace the placeholder values below with your own free web app keys
-    // so cloud saving works on your custom live URL.
+    // FIREBASE CONFIG (KOMA project). Web config values are safe to ship;
+    // access is protected by Firestore security rules (each user can only
+    // read/write their own data).
     // =========================================================================
     const STANDALONE_CLOUD_CONFIG = {
-      apiKey: "PASTE_YOUR_API_KEY",
-      authDomain: "PASTE_YOUR_AUTH_DOMAIN",
-      projectId: "PASTE_YOUR_PROJECT_ID",
-      storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
-      messagingSenderId: "PASTE_YOUR_SENDER_ID",
-      appId: "PASTE_YOUR_APP_ID"
+      apiKey: "AIzaSyCsO7qmV--mC8l324FuHwHUKgowdrbZG-0",
+      authDomain: "koma-fabd5.firebaseapp.com",
+      projectId: "koma-fabd5",
+      storageBucket: "koma-fabd5.firebasestorage.app",
+      messagingSenderId: "202329396249",
+      appId: "1:202329396249:web:578ccd93654d6aaf924688"
     };
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'koma-standalone';
+    const appId = 'koma';
     let db = null;
     let auth = null;
     let currentUser = null;
-    let unsubLibrary = null;
-    let unsubChars = null;
-    let statusCallback = null;
+    let unsubs = [];
+    let callbacks = {};
+    const saveTimers = {};
 
     function notifyStatus(state, detail = '') {
-      if (typeof statusCallback === 'function') {
-        statusCallback(state, detail);
-      }
+      if (typeof callbacks.onStatusChange === 'function') callbacks.onStatusChange(state, detail);
     }
 
-    async function initCloud({ getDefaultLibrary, getDefaultCharacters, onLibraryUpdate, onCharactersUpdate, onStatusChange, onReady }) {
-      statusCallback = onStatusChange;
+    function userDoc(uid, name) {
+      return doc(db, 'artifacts', appId, 'users', uid, 'koma_data', name);
+    }
+
+    function stopListeners() {
+      unsubs.forEach(u => { try { u(); } catch (e) {} });
+      unsubs = [];
+    }
+
+    function listen(uid, name, getLocal, onUpdate, done) {
+      let first = true;
+      const ref = userDoc(uid, name);
+      const unsub = onSnapshot(ref, (snap) => {
+        // Ignore echoes of our own pending writes so sliders/inputs are not re-rendered mid-edit
+        if (snap.metadata.hasPendingWrites) return;
+        if (snap.exists() && snap.data()?.itemsJson) {
+          try {
+            const parsed = JSON.parse(snap.data().itemsJson);
+            if (Array.isArray(parsed)) onUpdate(parsed);
+          } catch (e) {}
+        } else if (first) {
+          // First sign-in: upload what is already on this device
+          setDoc(ref, { itemsJson: JSON.stringify(getLocal()), updatedAt: Date.now() }).catch(() => {});
+        }
+        if (first) { first = false; done(); }
+      }, () => {
+        notifyStatus('error', 'Sync Error');
+        if (first) { first = false; done(); }
+      });
+      unsubs.push(unsub);
+    }
+
+    function attachUser(user) {
+      stopListeners();
+      currentUser = user;
+      if (!user) {
+        notifyStatus('signedout', 'Sign in to Sync');
+        return;
+      }
       notifyStatus('connecting');
+      let pending = 2;
+      const done = () => { if (--pending === 0) notifyStatus('synced', user.email || user.uid); };
+      listen(user.uid, 'library', callbacks.getDefaultLibrary, callbacks.onLibraryUpdate, done);
+      listen(user.uid, 'characters', callbacks.getDefaultCharacters, callbacks.onCharactersUpdate, done);
+    }
 
+    async function initCloud(opts) {
+      callbacks = opts || {};
+      const configured = STANDALONE_CLOUD_CONFIG.apiKey && !STANDALONE_CLOUD_CONFIG.apiKey.startsWith('PASTE_');
+      if (!configured) {
+        notifyStatus('offline', 'Saved on Device');
+        return;
+      }
       try {
-        let firebaseConfig = null;
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          firebaseConfig = typeof __firebase_config === 'string'
-            ? JSON.parse(__firebase_config)
-            : __firebase_config;
-        } else if (
-          STANDALONE_CLOUD_CONFIG.apiKey &&
-          !STANDALONE_CLOUD_CONFIG.apiKey.startsWith('PASTE_')
-        ) {
-          firebaseConfig = STANDALONE_CLOUD_CONFIG;
-        }
-
-        if (!firebaseConfig) {
-          notifyStatus('offline', 'Saved on Device');
-          if (typeof onReady === 'function') onReady(null);
-          return;
-        }
-
-        const app = initializeApp(firebaseConfig);
+        const app = initializeApp(STANDALONE_CLOUD_CONFIG);
         auth = getAuth(app);
         db = getFirestore(app);
-
-        // Authenticate FIRST before any database operations
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        currentUser = auth.currentUser;
-        if (!currentUser) {
-          notifyStatus('offline', 'Auth Required');
-          if (typeof onReady === 'function') onReady(null);
-          return;
-        }
-
-        const userId = currentUser.uid;
-        let libLoaded = false;
-        let charsLoaded = false;
-        let readyFired = false;
-
-        const checkReady = () => {
-          if (libLoaded && charsLoaded && !readyFired) {
-            readyFired = true;
-            notifyStatus('synced', userId);
-            if (typeof onReady === 'function') onReady(userId);
-          }
-        };
-
-        // Real-time listener for user's Anime Library
-        const libRef = doc(db, 'artifacts', appId, 'users', userId, 'koma_data', 'library');
-        unsubLibrary = onSnapshot(
-          libRef,
-          (snap) => {
-            if (snap.exists() && snap.data()?.itemsJson) {
-              try {
-                const parsed = JSON.parse(snap.data().itemsJson);
-                if (Array.isArray(parsed)) onLibraryUpdate(parsed);
-              } catch (parseErr) {
-                // Keep current state if malformed
-              }
-            } else if (!libLoaded) {
-              // Seed initial starter library to the cloud
-              const starter = getDefaultLibrary();
-              setDoc(libRef, { itemsJson: JSON.stringify(starter), updatedAt: Date.now() }).catch(() => {});
-            }
-            libLoaded = true;
-            checkReady();
-          },
-          (err) => {
-            notifyStatus('error', 'Sync Error');
-            libLoaded = true;
-            checkReady();
-          }
-        );
-
-        // Real-time listener for user's Fav Characters
-        const charsRef = doc(db, 'artifacts', appId, 'users', userId, 'koma_data', 'characters');
-        unsubChars = onSnapshot(
-          charsRef,
-          (snap) => {
-            if (snap.exists() && snap.data()?.itemsJson) {
-              try {
-                const parsed = JSON.parse(snap.data().itemsJson);
-                if (Array.isArray(parsed)) onCharactersUpdate(parsed);
-              } catch (parseErr) {
-                // Keep current state if malformed
-              }
-            } else if (!charsLoaded) {
-              // Seed initial starter characters to the cloud
-              const starterChars = getDefaultCharacters();
-              setDoc(charsRef, { itemsJson: JSON.stringify(starterChars), updatedAt: Date.now() }).catch(() => {});
-            }
-            charsLoaded = true;
-            checkReady();
-          },
-          (err) => {
-            notifyStatus('error', 'Sync Error');
-            charsLoaded = true;
-            checkReady();
-          }
-        );
+        getRedirectResult(auth).catch(() => {});
+        onAuthStateChanged(auth, (user) => attachUser(user && !user.isAnonymous ? user : null));
       } catch (err) {
-        notifyStatus('offline', 'Offline');
-        if (typeof onReady === 'function') onReady(null);
+        notifyStatus('offline', 'Saved on Device');
       }
     }
 
-    async function saveLibraryToCloud(items) {
-      if (!currentUser || !db) return;
-      notifyStatus('saving', currentUser.uid);
+    async function signInGoogle() {
+      if (!auth) return;
+      const provider = new GoogleAuthProvider();
       try {
-        const libRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'koma_data', 'library');
-        await setDoc(libRef, {
-          itemsJson: JSON.stringify(items),
-          updatedAt: Date.now()
-        });
-        notifyStatus('synced', currentUser.uid);
+        await signInWithPopup(auth, provider);
       } catch (err) {
-        notifyStatus('error', 'Save Failed');
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          await signInWithRedirect(auth, provider);
+        } else if (err && err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+          notifyStatus('error', 'Sign-in Failed');
+        }
       }
     }
 
-    async function saveCharactersToCloud(items) {
+    async function signOutUser() {
+      if (!auth) return;
+      stopListeners();
+      await signOut(auth).catch(() => {});
+    }
+
+    function queueSave(name, items) {
       if (!currentUser || !db) return;
-      notifyStatus('saving', currentUser.uid);
-      try {
-        const charsRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'koma_data', 'characters');
-        await setDoc(charsRef, {
-          itemsJson: JSON.stringify(items),
-          updatedAt: Date.now()
-        });
-        notifyStatus('synced', currentUser.uid);
-      } catch (err) {
-        notifyStatus('error', 'Save Failed');
-      }
+      const uid = currentUser.uid;
+      const json = JSON.stringify(items);
+      notifyStatus('saving', currentUser.email || uid);
+      clearTimeout(saveTimers[name]);
+      saveTimers[name] = setTimeout(async () => {
+        try {
+          await setDoc(userDoc(uid, name), { itemsJson: json, updatedAt: Date.now() });
+          if (currentUser && currentUser.uid === uid) notifyStatus('synced', currentUser.email || uid);
+        } catch (err) {
+          notifyStatus('error', 'Save Failed');
+        }
+      }, 600);
     }
 
     window.KomaCloud = {
       init: initCloud,
-      saveLibrary: saveLibraryToCloud,
-      saveCharacters: saveCharactersToCloud,
-      getUserId: () => currentUser ? currentUser.uid : null
+      saveLibrary: (items) => queueSave('library', items),
+      saveCharacters: (items) => queueSave('characters', items),
+      signIn: signInGoogle,
+      signOut: signOutUser,
+      isConfigured: () => !!auth,
+      getUser: () => currentUser ? { email: currentUser.email, name: currentUser.displayName, uid: currentUser.uid } : null
     };
+    window.dispatchEvent(new Event('komacloud-ready'));
   </script>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
@@ -1205,6 +1164,8 @@
     function updateCloudStatusUI(state, detail = '') {
       cloudSyncState = state;
       if (state === 'synced' && detail) cloudUserId = detail;
+      if (state === 'signedout') cloudUserId = null;
+      if (!document.getElementById('taste-modal').classList.contains('hidden')) openTasteModal();
 
       const dot = document.getElementById('cloud-status-dot');
       const txt = document.getElementById('cloud-status-text');
@@ -1219,27 +1180,31 @@
       } else if (state === 'connecting') {
         dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
         txt.textContent = 'Syncing...';
+      } else if (state === 'signedout') {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse';
+        txt.textContent = 'Sign in to Sync';
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-zinc-500';
         txt.textContent = detail || 'Session Only';
       }
     }
 
-    function copySyncId() {
-      if (!cloudUserId) return;
-      const tempInput = document.createElement('textarea');
-      tempInput.value = cloudUserId;
-      tempInput.style.position = 'fixed';
-      tempInput.style.opacity = '0';
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast('Copied Cloud Sync ID!', '#38BDF8');
-      } catch (err) {
-        showToast('Could not copy Sync ID', '#F43F5E');
+    function cloudSignIn() {
+      if (window.KomaCloud && window.KomaCloud.isConfigured && window.KomaCloud.isConfigured()) {
+        window.KomaCloud.signIn();
+      } else {
+        showToast('Cloud sync is not set up yet', '#F43F5E');
       }
-      document.body.removeChild(tempInput);
+    }
+
+    function cloudSignOut() {
+      if (window.KomaCloud) window.KomaCloud.signOut();
+      showToast('Signed out. Data stays on this device.', '#A1A1AA');
+    }
+
+    function handleCloudPillClick() {
+      if (cloudSyncState === 'signedout') cloudSignIn();
+      else openTasteModal();
     }
 
     // =========================================================================
@@ -2941,17 +2906,21 @@
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full ${cloudSyncState === 'synced' ? 'bg-sky-400' : 'bg-amber-400'}"></span>
                 <span class="text-xs font-bold uppercase tracking-widest text-sky-300">
-                  ${cloudSyncState === 'synced' ? 'Cloud Sync Active' : 'Cloud Sync Status'}
+                  ${cloudSyncState === 'synced' ? 'Cloud Sync Active' : cloudSyncState === 'signedout' ? 'Cloud Sync Off' : 'Cloud Sync Status'}
                 </span>
               </div>
-              <p class="text-[11px] text-zinc-400">Your shows, Hype Graphs, pins & Fav Characters auto-save in real time.</p>
-              ${cloudUserId ? `
-                <p class="text-[10px] font-mono text-zinc-500 break-all pt-0.5">Sync ID: ${escapeHtml(cloudUserId)}</p>
-              ` : ''}
+              <p class="text-[11px] text-zinc-400">${cloudUserId
+                ? 'Your shows, Hype Graphs, pins & Fav Characters sync across every device you sign in on.'
+                : 'Sign in with Google to sync your library across your phone and laptop.'}</p>
+              ${cloudUserId ? `<p class="text-[11px] text-zinc-300 break-all pt-0.5">Signed in as ${escapeHtml(cloudUserId)}</p>` : ''}
             </div>
             ${cloudUserId ? `
-              <button onclick="copySyncId()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-sky-400/15 hover:bg-sky-400 text-sky-300 hover:text-obsidian border border-sky-400/30 transition shrink-0">
-                Copy Sync ID
+              <button onclick="cloudSignOut()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.14] text-zinc-300 border border-white/10 transition shrink-0">
+                Sign out
+              </button>
+            ` : cloudSyncState === 'signedout' ? `
+              <button onclick="cloudSignIn()" class="px-3.5 py-2 rounded-full text-xs font-bold bg-white text-obsidian hover:bg-zinc-200 transition shrink-0">
+                Sign in with Google
               </button>
             ` : ''}
           </div>
@@ -3037,8 +3006,13 @@
         });
       }
 
-      // Connect real-time Cloud Sync, then hydrate live art & countdowns from AniList
-      if (window.KomaCloud && typeof window.KomaCloud.init === 'function') {
+      // Hydrate live art & countdowns from AniList right away
+      hydrateFromAniList();
+
+      // Connect Firebase cloud sync (Google sign-in) when the module has loaded
+      const startCloud = () => {
+        if (!window.KomaCloud || startCloud.done) return;
+        startCloud.done = true;
         window.KomaCloud.init({
           getDefaultLibrary: () => library,
           getDefaultCharacters: () => characters3D,
@@ -3055,14 +3029,13 @@
             updateHeaderCounts();
             if (currentView === 'characters3d') renderCharacters3D();
           },
-          onStatusChange: updateCloudStatusUI,
-          onReady: (uid) => {
-            if (uid) cloudUserId = uid;
-            hydrateFromAniList();
-          }
+          onStatusChange: updateCloudStatusUI
         });
-      } else {
-        hydrateFromAniList();
+      };
+      if (window.KomaCloud) startCloud();
+      else {
+        window.addEventListener('komacloud-ready', startCloud);
+        setTimeout(() => { if (!window.KomaCloud) updateCloudStatusUI('offline', 'Saved on Device'); }, 6000);
       }
     }
 
