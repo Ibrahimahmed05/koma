@@ -1241,6 +1241,30 @@
       return json.data;
     }
 
+    // Episode counts: AniList has no total for ongoing shows (e.g. One Piece),
+    // so track how many have aired instead of guessing a number.
+    function applyEpisodeInfo(item, media) {
+      item.mediaStatus = media.status || item.mediaStatus || null;
+      item.episodes = media.episodes || null;
+      const next = media.nextAiringEpisode?.episode;
+      item.airedEpisodes = next ? next - 1 : (media.episodes || null);
+    }
+
+    function epDenominator(anime) {
+      return anime.episodes || anime.airedEpisodes || null;
+    }
+
+    function epTotalLabel(anime) {
+      if (anime.episodes) return String(anime.episodes);
+      if (anime.airedEpisodes) return `${anime.airedEpisodes} aired`;
+      return '?';
+    }
+
+    function epPercent(anime) {
+      const d = epDenominator(anime);
+      return d ? Math.min(100, Math.round(((anime.progress || 0) / d) * 100)) : 0;
+    }
+
     async function hydrateFromAniList() {
       const animeIds = library.map(a => a.id).filter(id => id < 1000000000);
       const charIds = characters3D.map(c => c.id).filter(id => id < 1000000000);
@@ -1254,6 +1278,8 @@
               coverImage { extraLarge color }
               bannerImage
               episodes
+              status
+              nextAiringEpisode { episode }
               genres
               studios(isMain: true) { nodes { name } }
             }
@@ -1294,7 +1320,7 @@
             if (live.coverImage?.extraLarge) item.coverUrl = live.coverImage.extraLarge;
             if (live.bannerImage) item.bannerUrl = live.bannerImage;
             if (live.coverImage?.color) item.accentColor = live.coverImage.color;
-            if (live.episodes) item.episodes = live.episodes;
+            applyEpisodeInfo(item, live);
             if (live.studios?.nodes?.[0]?.name) item.studio = live.studios.nodes[0].name;
           }
         });
@@ -1528,8 +1554,8 @@
         const isWide = anime.cardLayout === 'wide';
         const aspectClass = isWide ? 'aspect-[16/11]' : 'aspect-[2/3]';
         const imgSrc = isWide && anime.bannerUrl ? anime.bannerUrl : anime.coverUrl;
-        const epTotal = anime.episodes || '?';
-        const pct = anime.episodes ? Math.min(100, Math.round((anime.progress / anime.episodes) * 100)) : 50;
+        const epTotal = epTotalLabel(anime);
+        const pct = epPercent(anime);
 
         cardsHtml.push(`
           <article
@@ -1613,7 +1639,7 @@
     function stepAnimeEpisode(animeId, delta) {
       const anime = library.find(a => a.id === animeId);
       if (!anime) return;
-      const maxEp = anime.episodes || 999;
+      const maxEp = anime.episodes || 99999;
       anime.progress = Math.max(0, Math.min(maxEp, (anime.progress || 0) + delta));
       if (anime.episodes && anime.progress >= anime.episodes) {
         anime.status = 'COMPLETED';
@@ -1621,7 +1647,7 @@
       saveLibrary();
       renderMasonry();
       if (activeDetailId === animeId) openDetailModal(animeId);
-      showToast(`${anime.title} — EP ${anime.progress}/${anime.episodes || '?'}`, anime.accentColor);
+      showToast(`${anime.title} — EP ${anime.progress}/${epTotalLabel(anime)}`, anime.accentColor);
     }
 
     // =========================================================================
@@ -2281,8 +2307,8 @@
 
       glow.style.background = `radial-gradient(ellipse at 50% 0%, ${hexToRgba(accent, 0.55)} 0%, transparent 72%)`;
 
-      const epTotal = anime.episodes || '?';
-      const pct = anime.episodes ? Math.min(100, Math.round((anime.progress / anime.episodes) * 100)) : 50;
+      const epTotal = epTotalLabel(anime);
+      const pct = epPercent(anime);
 
       content.innerHTML = `
         <!-- Hero Banner -->
@@ -2650,6 +2676,8 @@
                   coverImage { extraLarge color }
                   bannerImage
                   episodes
+                  status
+                  nextAiringEpisode { episode }
                   genres
                   studios(isMain: true) { nodes { name } }
                 }
@@ -2673,7 +2701,7 @@
                 <img src="${m.coverImage?.extraLarge}" alt="${escapeHtml(title)}" class="w-12 h-16 rounded-xl object-cover shrink-0" />
                 <div class="min-w-0 flex-1">
                   <h4 class="font-display font-bold text-sm text-white truncate">${escapeHtml(title)}</h4>
-                  <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(m.studios?.nodes?.[0]?.name || 'Anime')} • ${m.episodes || '?'} eps</p>
+                  <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(m.studios?.nodes?.[0]?.name || 'Anime')} • ${m.episodes ? m.episodes + ' eps' : m.nextAiringEpisode?.episode ? (m.nextAiringEpisode.episode - 1) + ' eps aired' : '? eps'}</p>
                 </div>
                 ${exists
                   ? `<span class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">✓ In Library</span>`
@@ -2742,7 +2770,9 @@
         studio: m.studios?.nodes?.[0]?.name || 'Anime',
         status: 'WATCHING',
         progress: 1,
-        episodes: m.episodes || 12,
+        episodes: m.episodes || null,
+        airedEpisodes: m.nextAiringEpisode?.episode ? m.nextAiringEpisode.episode - 1 : (m.episodes || null),
+        mediaStatus: m.status || null,
         score: 8.5,
         accentColor: m.coverImage?.color || '#8B5CF6',
         cardLayout: library.length % 3 === 0 ? 'wide' : 'tall',
@@ -3034,6 +3064,7 @@
           getDefaultCharacters: () => characters3D,
           onLibraryUpdate: (cloudLib) => {
             library = cloudLib;
+            if (!startCloud.rehydrated) { startCloud.rehydrated = true; setTimeout(hydrateFromAniList, 300); }
             writeLocal(LOCAL_LIB_KEY, library);
             renderAll();
             if (currentView === 'moodboards') renderMoodboards();
