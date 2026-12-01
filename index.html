@@ -1170,9 +1170,19 @@
       });
     }
 
+    // Sample fav characters Gemini pre-filled. Removed unless the user rewrote their note.
+    function stripSampleCharacters(list) {
+      if (!Array.isArray(list)) return list;
+      const samples = new Map(STARTER_CHARACTERS.map(c => [c.id, c]));
+      return list.filter(c => {
+        const sample = samples.get(c.id);
+        return !sample || c.note !== sample.note;
+      });
+    }
+
     function loadState() {
       library = stripSampleShows(readLocal(LOCAL_LIB_KEY)) || [];
-      characters3D = readLocal(LOCAL_CHARS_KEY) || STARTER_CHARACTERS.map(c => ({ ...c }));
+      characters3D = stripSampleCharacters(readLocal(LOCAL_CHARS_KEY)) || [];
       radarShows = buildFallbackRadar();
     }
 
@@ -3123,7 +3133,9 @@
             if (activeDetailId) openDetailModal(activeDetailId);
           },
           onCharactersUpdate: (cloudChars) => {
-            characters3D = cloudChars;
+            const cleanedChars = stripSampleCharacters(cloudChars);
+            characters3D = cleanedChars;
+            if (cleanedChars.length !== cloudChars.length) setTimeout(saveCharacters3D, 0);
             writeLocal(LOCAL_CHARS_KEY, characters3D);
             updateHeaderCounts();
             if (currentView === 'characters3d') renderCharacters3D();
