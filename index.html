@@ -1157,8 +1157,21 @@
       try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
     }
 
+    // Sample shows Gemini pre-filled. Removed unless the user has edited them
+    // (their first Hype Graph label still matches the sample's).
+    function stripSampleShows(list) {
+      if (!Array.isArray(list)) return list;
+      const samples = new Map(buildFallbackLibrary().map(a => [a.id, a]));
+      return list.filter(item => {
+        const sample = samples.get(item.id);
+        if (!sample) return true;
+        const firstLabel = item.hypePoints?.[0]?.label;
+        return firstLabel !== sample.hypePoints[0].label;
+      });
+    }
+
     function loadState() {
-      library = readLocal(LOCAL_LIB_KEY) || buildFallbackLibrary();
+      library = stripSampleShows(readLocal(LOCAL_LIB_KEY)) || [];
       characters3D = readLocal(LOCAL_CHARS_KEY) || STARTER_CHARACTERS.map(c => ({ ...c }));
       radarShows = buildFallbackRadar();
     }
@@ -1588,7 +1601,7 @@
                     >+1 Ep</button>
                   ` : ''}
                   <span class="px-2.5 py-1 rounded-full text-[11px] font-display font-bold bg-black/65 backdrop-blur-md border border-white/15" style="color:${accent}">
-                    ★ ${Number(anime.score || 0).toFixed(1)}
+                    ★ ${anime.score ? Number(anime.score).toFixed(1) : '—'}
                   </span>
                 </div>
               </div>
@@ -1636,11 +1649,42 @@
       grid.innerHTML = cardsHtml.join('');
     }
 
+    // Slider range: real total if known, otherwise episodes aired so far (or room to grow)
+    function epSliderMax(anime) {
+      return Math.max(anime.episodes || anime.airedEpisodes || 0, anime.progress || 0, 1) || 24;
+    }
+
+    function previewEpisodeSlider(input, animeId) {
+      const anime = library.find(a => a.id === animeId);
+      if (!anime) return;
+      const val = Number(input.value);
+      const max = Number(input.max) || 1;
+      const pct = Math.round((val / max) * 100);
+      const accent = anime.accentColor || '#8B5CF6';
+      input.style.background = `linear-gradient(90deg, ${accent} ${pct}%, rgba(255,255,255,0.12) ${pct}%)`;
+      const label = document.getElementById('detail-ep-display');
+      if (label) label.textContent = `${val} / ${epTotalLabel(anime)}`;
+    }
+
+    function setAnimeProgress(animeId, value) {
+      const anime = library.find(a => a.id === animeId);
+      if (!anime) return;
+      const maxEp = anime.episodes || 99999;
+      anime.progress = Math.max(0, Math.min(maxEp, Math.round(value)));
+      if (anime.progress > 0 && anime.status === 'PLANNING') anime.status = 'WATCHING';
+      if (anime.episodes && anime.progress >= anime.episodes) anime.status = 'COMPLETED';
+      saveLibrary();
+      renderMasonry();
+      if (activeDetailId === animeId) openDetailModal(animeId);
+      showToast(`${anime.title} — EP ${anime.progress}/${epTotalLabel(anime)}`, anime.accentColor);
+    }
+
     function stepAnimeEpisode(animeId, delta) {
       const anime = library.find(a => a.id === animeId);
       if (!anime) return;
       const maxEp = anime.episodes || 99999;
       anime.progress = Math.max(0, Math.min(maxEp, (anime.progress || 0) + delta));
+      if (anime.progress > 0 && anime.status === 'PLANNING') anime.status = 'WATCHING';
       if (anime.episodes && anime.progress >= anime.episodes) {
         anime.status = 'COMPLETED';
       }
@@ -2362,14 +2406,19 @@
             <div class="glass rounded-2xl p-4 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Episodes</span>
-                <span class="text-xs font-display font-bold" style="color:${accent}">${anime.progress} / ${epTotal}</span>
+                <span id="detail-ep-display" class="text-xs font-display font-bold" style="color:${accent}">${anime.progress || 0} / ${epTotal}</span>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="stepAnimeEpisode(${anime.id}, -1)" class="w-8 h-8 rounded-xl bg-white/[0.08] hover:bg-white/20 text-white font-bold transition">-</button>
-                <div class="flex-1 h-2 rounded-full bg-white/10 overflow-hidden">
-                  <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${accent};"></div>
-                </div>
-                <button onclick="stepAnimeEpisode(${anime.id}, 1)" class="px-3 h-8 rounded-xl text-xs font-bold text-obsidian transition" style="background:${accent}">+1</button>
+                <button onclick="stepAnimeEpisode(${anime.id}, -1)" class="w-8 h-8 shrink-0 rounded-xl bg-white/[0.08] hover:bg-white/20 text-white font-bold transition" aria-label="Minus one episode">-</button>
+                <input
+                  type="range" min="0" max="${epSliderMax(anime)}" step="1" value="${anime.progress || 0}"
+                  style="--accent:${accent}; background: linear-gradient(90deg, ${accent} ${pct}%, rgba(255,255,255,0.12) ${pct}%);"
+                  oninput="previewEpisodeSlider(this, ${anime.id})"
+                  onchange="setAnimeProgress(${anime.id}, Number(this.value))"
+                  class="flex-1 min-w-0"
+                  aria-label="Episodes watched"
+                />
+                <button onclick="stepAnimeEpisode(${anime.id}, 1)" class="px-3 h-8 shrink-0 rounded-xl text-xs font-bold text-obsidian transition" style="background:${accent}">+1</button>
               </div>
             </div>
 
@@ -2377,7 +2426,7 @@
             <div class="glass rounded-2xl p-4 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Your Score</span>
-                <span id="detail-score-display" class="text-sm font-display font-bold" style="color:${accent}">★ ${Number(anime.score || 0).toFixed(1)}</span>
+                <span id="detail-score-display" class="text-sm font-display font-bold" style="color:${accent}">★ ${anime.score ? Number(anime.score).toFixed(1) : '—'}</span>
               </div>
               <input
                 type="range" min="1" max="10" step="0.1" value="${anime.score || 8}"
@@ -2768,19 +2817,19 @@
         id: m.id,
         title: m.title.english || m.title.romaji,
         studio: m.studios?.nodes?.[0]?.name || 'Anime',
-        status: 'WATCHING',
-        progress: 1,
+        status: 'PLANNING',
+        progress: 0,
         episodes: m.episodes || null,
         airedEpisodes: m.nextAiringEpisode?.episode ? m.nextAiringEpisode.episode - 1 : (m.episodes || null),
         mediaStatus: m.status || null,
-        score: 8.5,
+        score: null,
         accentColor: m.coverImage?.color || '#8B5CF6',
         cardLayout: library.length % 3 === 0 ? 'wide' : 'tall',
         coverUrl: m.coverImage?.extraLarge,
         bannerUrl: m.bannerImage || m.coverImage?.extraLarge,
         genres: m.genres || [],
-        boards: ['Peak Animation'],
-        hypePoints: [{ ep: 1, label: 'First Impression', rating: 8.5 }],
+        boards: [],
+        hypePoints: [],
         pins: []
       };
 
@@ -2864,8 +2913,9 @@
 
       const totalEps = library.reduce((sum, a) => sum + (a.progress || 0), 0);
       const totalHours = Math.round((totalEps * 24) / 60);
-      const avgScore = library.length
-        ? (library.reduce((s, a) => s + (a.score || 0), 0) / library.length).toFixed(2)
+      const scored = library.filter(a => a.score);
+      const avgScore = scored.length
+        ? (scored.reduce((s, a) => s + a.score, 0) / scored.length).toFixed(2)
         : '0.0';
 
       // Count studios & genres
@@ -2876,7 +2926,7 @@
         (a.genres || []).forEach(g => { genreCounts[g] = (genreCounts[g] || 0) + 1; });
       });
 
-      const topStudio = Object.entries(studioCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'MADHOUSE';
+      const topStudio = Object.entries(studioCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
       const topGenres = Object.entries(genreCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
       const palette = library.slice(0, 8).map(a => a.accentColor || '#8B5CF6');
       const topChar = characters3D[0];
@@ -3063,7 +3113,9 @@
           getDefaultLibrary: () => library,
           getDefaultCharacters: () => characters3D,
           onLibraryUpdate: (cloudLib) => {
-            library = cloudLib;
+            const cleaned = stripSampleShows(cloudLib);
+            library = cleaned;
+            if (cleaned.length !== cloudLib.length) setTimeout(saveLibrary, 0);
             if (!startCloud.rehydrated) { startCloud.rehydrated = true; setTimeout(hydrateFromAniList, 300); }
             writeLocal(LOCAL_LIB_KEY, library);
             renderAll();
